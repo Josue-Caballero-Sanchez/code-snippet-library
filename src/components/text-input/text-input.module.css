@@ -1,0 +1,29 @@
+.input {
+  border: 1px solid rgba(255, 255, 255, 0);
+  background: transparent;
+  padding: 0.5rem;
+  border-radius: 0.75rem;
+  font-size: 1.8rem;
+  font-weight: 550;
+  color: var(--primary-text-color);
+}
+
+.input:focus {
+  outline: 2px solid var(--primary-accent-color);
+  outline-offset: 1px; 
+}
+
+.input::placeholder {
+  color: var(--secondary-text-color);
+}
+
+.input:hover {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.title__container {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+

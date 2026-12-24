@@ -1,0 +1,25 @@
+.top__container {
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  width: 100%;
+  padding: 1rem;
+}
+
+.title__container {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.title__buttons__container {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.title__container > :first-child {
+  flex: 3;
+}
+
+.title__container > :last-child {
+  flex: 0 0 auto;
+}

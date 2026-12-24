@@ -1,0 +1,72 @@
+.snippet__copy__button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--primary-accent-color);
+  border: none;
+  color: var(--primary-text-color);
+  padding: 0.6rem 1rem;
+  border-radius: 0.75rem;
+  cursor: pointer;
+
+  transition: background-color 0.15s ease, transform 0.15s cubic-bezier(0.34, 1.8, 0.64, 1);
+}
+
+.snippet__copy__button.copied,
+.snippet__copy__button.copied:hover {
+  background-color: var(--light-accent-color);
+  animation: ring 0.3s ease-out;
+}
+
+@keyframes ring {
+  from { box-shadow: 0 0 0 0 rgba(90, 169, 255, 0.7); }
+  to   { box-shadow: 0 0 0 10px rgba(22, 163, 74, 0); }
+}
+
+.label:last-child svg path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+}
+
+.copied .label:last-child svg path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.15s ease-out 0.1s;
+}
+
+.labels {
+  display: grid;
+}
+
+.label {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.label:last-child,
+.copied .label:first-child {
+  opacity: 0;
+  filter: blur(3px);
+}
+
+.label:last-child {
+  transform: translateY(8px);
+}
+
+.copied .label:first-child {
+  transform: translateY(-8px);
+}
+
+.copied .label:last-child {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0);
+}
+
+.snippet__copy__button:hover {
+  background-color: var(--accent-hover-color);
+}
