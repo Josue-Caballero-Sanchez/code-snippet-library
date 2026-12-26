@@ -1,14 +1,23 @@
+.main__container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+  min-width: 0;
+}
+
 .top__container {
   border-radius: 1rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  width: 100%;
-  padding: 1rem;
+  flex: 1;
 }
 
 .title__container {
   display: flex;
   align-items: center;
   gap: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1rem;
 }
 
 .title__buttons__container {
@@ -22,4 +31,44 @@
 
 .title__container > :last-child {
   flex: 0 0 auto;
+}
+
+.horizontal__container {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.horizontal__container > p {
+  font-size: 1.2rem;
+  color: var(--secondary-text-color);
+}
+
+.folder__and__tags__container {
+  display: flex;
+  gap: 1rem;
+}
+
+.padding__top__0 {
+  padding-top: 0;
+}
+
+.bottom__container {
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  flex: 4;
+  min-height: 0;
+  overflow: hidden; 
+  display: flex;
+  flex-direction: column;
+}
+
+.files__container {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  border-top-left-radius: 1rem;
+  border-top-right-radius: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }

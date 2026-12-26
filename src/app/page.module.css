@@ -25,4 +25,5 @@
 .snippet__info__container {
   flex: 3;
   padding: 1.25rem;
+  min-width: 0;
 }

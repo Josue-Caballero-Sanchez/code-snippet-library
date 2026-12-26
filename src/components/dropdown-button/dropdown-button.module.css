@@ -1,0 +1,74 @@
+.dropdown__wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.dropdown__button {
+  border: 1px solid rgba(0, 0, 0, 0);
+  border-radius: 0.75rem;
+  padding: 0.5rem;
+  background-color: var(--elevated-surface-color);
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  width: 100%;
+  color: var(--primary-text-color);
+  font-size: 1.4rem;
+  cursor: pointer;
+
+  transition: border 0.15s ease;
+}
+
+
+.dropdown__button:hover {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dropdown__wrapper .dropdown__icon {
+  color: var(--primary-text-color);
+
+  transition: transform 0.15s ease;
+}
+
+.dropdown__wrapper .dropdown__icon.active {
+  transform: rotate(180deg);
+}
+
+.popup__container {
+  background-color: var(--elevated-surface-color);
+  border-radius: 1rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  width: max-content;
+  min-width: 100%;
+  z-index: 10;
+
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-1rem);
+  transition: opacity 0.1s ease, transform 0.1s ease, visibility 0.1s ease
+}
+
+.popup__open {
+  visibility: visible;
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.popup__container > p {
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+
+  transition: background-color 0.15s ease;
+}
+
+.popup__container > p:hover{
+  cursor: pointer;
+  background-color: var(--border-color);
+}

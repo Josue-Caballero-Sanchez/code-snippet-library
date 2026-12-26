@@ -1,0 +1,6 @@
+.code__editor__container {
+  border-radius: 0 0 1rem 1rem;
+  overflow: hidden;
+  flex: 1;
+  min-height: 0;
+}

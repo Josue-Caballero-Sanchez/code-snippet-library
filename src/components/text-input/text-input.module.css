@@ -6,6 +6,7 @@
   font-size: 1.8rem;
   font-weight: 550;
   color: var(--primary-text-color);
+  width: 100%;
 }
 
 .input:focus {
