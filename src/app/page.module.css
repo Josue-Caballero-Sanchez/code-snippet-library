@@ -6,24 +6,3 @@
   height: 100vh;
   font-size: 1.4rem;
 }
-
-.left__sidebar__container {
-  flex: 0 0 auto;
-  min-width: 25rem;
-  padding-top: 1.25rem;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
-  border-right: 1px solid rgba(0, 0, 0, 0.3);
-  box-shadow: 4px 0 8px rgba(0, 0, 0, 0.1); 
-  background-color: var(--secondary-background-color);
-}
-
-.snippets__container {
-  flex: 1.15;
-}
-
-.snippet__info__container {
-  flex: 3;
-  padding: 1.25rem;
-  min-width: 0;
-}
