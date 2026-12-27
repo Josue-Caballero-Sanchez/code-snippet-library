@@ -11,7 +11,11 @@ type CopyButtonProps = {
 export default function CopyButton({ padding }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
 
-  function handleCopyButtonClick() {
+  function handleCopyButtonClick(
+    event: React.MouseEvent<HTMLButtonElement, MouseEvent>,
+  ) {
+    event.stopPropagation();
+
     if (copied) {
       return;
     }
@@ -22,7 +26,7 @@ export default function CopyButton({ padding }: CopyButtonProps) {
 
   return (
     <button
-      onClick={handleCopyButtonClick}
+      onClick={(event) => handleCopyButtonClick(event)}
       className={`${styles.snippet__copy__button} ${copied ? styles.copied : ""}`}
       style={{ padding: padding }}
     >

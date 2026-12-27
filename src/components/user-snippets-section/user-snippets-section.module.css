@@ -57,11 +57,23 @@
   gap: 1rem;
   cursor: pointer;
 
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
 .top__container button:hover {
   background-color: var(--accent-hover-color);
+}
+
+.top__container button:active {
+  transform: scale(0.96);
+}
+
+.top__container button:active .new__button__icon {
+  transform: rotate(-35deg);
+}
+
+.new__button__icon {
+  transition: transform 0.15s ease;
 }
 
 .snippets__container {
@@ -86,11 +98,21 @@
   margin-top: 0.75rem;
   background-color: var(--secondary-background-color);
   cursor: pointer;
+
+  transition: border 0.15s ease, box-shadow 0.15s ease;
+}
+
+.snippet__container:hover {
+  border: 1px solid rgba(0, 122, 255, 0.6)
 }
 
 .selected {
   border: 1px solid var(--primary-accent-color);
   box-shadow: inset 0 0 0 1px var(--primary-accent-color);
+}
+
+.selected:hover {
+  border: 1px solid var(--primary-accent-color);
 }
 
 .snippet__description {
@@ -103,77 +125,4 @@
   color: var(--secondary-text-color);
   font-size: 1.2rem;
   margin-top: 0.5rem;
-}
-
-.snippet__copy__button {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  background-color: var(--primary-accent-color);
-  border: none;
-  color: var(--primary-text-color);
-  padding: 0.5rem 1rem;
-  border-radius: 0.75rem;
-  cursor: pointer;
-
-  transition: background-color 0.15s ease, transform 0.15s cubic-bezier(0.34, 1.8, 0.64, 1);
-}
-
-.snippet__copy__button.copied,
-.snippet__copy__button.copied:hover {
-  background-color: var(--light-accent-color);
-  animation: ring 0.3s ease-out;
-}
-
-@keyframes ring {
-  from { box-shadow: 0 0 0 0 rgba(90, 169, 255, 0.7); }
-  to   { box-shadow: 0 0 0 10px rgba(22, 163, 74, 0); }
-}
-
-.label:last-child svg path {
-  stroke-dasharray: 24;
-  stroke-dashoffset: 24;
-}
-
-.copied .label:last-child svg path {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.15s ease-out 0.1s;
-}
-
-.labels {
-  display: grid;
-}
-
-.label {
-  grid-area: 1 / 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  transition: opacity 0.15s ease, transform 0.15s ease;
-}
-
-.label:last-child,
-.copied .label:first-child {
-  opacity: 0;
-  filter: blur(3px);
-}
-
-.label:last-child {
-  transform: translateY(8px);
-}
-
-.copied .label:first-child {
-  transform: translateY(-8px);
-}
-
-.copied .label:last-child {
-  opacity: 1;
-  filter: blur(0);
-  transform: translateY(0);
-}
-
-.snippet__copy__button:hover {
-  background-color: var(--accent-hover-color);
 }

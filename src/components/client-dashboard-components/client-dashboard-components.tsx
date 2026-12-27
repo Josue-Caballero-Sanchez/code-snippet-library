@@ -5,6 +5,7 @@ import SnippetsLeftSidebar from "../snippets-left-sidebar/snippets-left-sidebar"
 import UserSnippetsSection from "../user-snippets-section/user-snippets-section";
 import SnippetInputsSection from "../snippet-inputs-section/snippet-inputs-section";
 import { useState } from "react";
+import { describe } from "node:test";
 
 type ClientDashboardComponentsProps = {
   logo: React.ReactNode;
@@ -13,6 +14,13 @@ type ClientDashboardComponentsProps = {
 export type FolderType = {
   id: string;
   name: string;
+};
+
+export type SnippetType = {
+  id: string;
+  name: string;
+  description: string;
+  date: Date;
 };
 
 const DEFAULT_SNIPPET_LEFT_SIDEBAR_OPTION: string = "allSnippets";
@@ -26,6 +34,8 @@ export default function ClientDashboardComponents({
   ] = useState<string>(DEFAULT_SNIPPET_LEFT_SIDEBAR_OPTION);
   const [folders, setFolders] = useState<FolderType[]>([]);
   const [tags, setTags] = useState<FolderType[]>([]);
+  const [userSnippets, setUserSnippets] = useState<SnippetType[] | null>([]);
+  const [selectedSnippet, setSelectedSnippet] = useState<string | null>(null);
 
   return (
     <>
@@ -41,7 +51,12 @@ export default function ClientDashboardComponents({
         />
       </div>
       <div className={styles.snippets__container}>
-        <UserSnippetsSection />
+        <UserSnippetsSection
+          userSnippets={userSnippets}
+          setUserSnippets={setUserSnippets}
+          selectedSnippet={selectedSnippet}
+          setSelectedSnippet={setSelectedSnippet}
+        />
       </div>
       <div className={styles.snippet__info__container}>
         <SnippetInputsSection />
