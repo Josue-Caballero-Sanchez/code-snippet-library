@@ -1,18 +1,31 @@
 "use client";
 
-import { useState } from "react";
 import styles from "./files-container.module.css";
+import { Trash } from "lucide-react";
 
-export default function FilesContainer() {
-  const [text, setText] = useState("File 1");
+type FilesContainerProps = {
+  name: string;
+  id: string;
+  setName(text: string, id: string): void;
+  handleDelete(): void;
+};
 
+export default function FilesContainer({
+  name,
+  id,
+  setName,
+  handleDelete,
+}: FilesContainerProps) {
   return (
-    <input
-      className={styles.file__container}
-      type="text"
-      value={text}
-      onChange={(e) => setText(e.target.value)}
-      size={Math.max(text.length - 5, 1)}
-    ></input>
+    <div className={styles.file__main__container}>
+      <input
+        className={styles.file__container}
+        type="text"
+        value={name}
+        onChange={(e) => setName(e.target.value, id)}
+        size={Math.max(name.length - 3, 1)}
+      ></input>
+      <Trash className={styles.trash__icon} size={16} onClick={handleDelete} />
+    </div>
   );
 }

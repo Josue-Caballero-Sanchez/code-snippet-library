@@ -1,0 +1,119 @@
+.wrapper {
+  position: relative;
+  width: fit-content;
+  min-width: 12rem;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background-color: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.75rem;
+  color: var(--primary-text-color);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.trigger:hover {
+  background-color: var(--elevated-surface-color);
+}
+
+.chevron {
+  transition: transform 0.15s ease;
+}
+
+.chevron__open {
+  transform: rotate(180deg);
+}
+
+.popup {
+  position: absolute;
+  z-index: 10;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  max-width: calc(100vw - 2rem);
+  padding: 0.5rem;
+  background-color: var(--elevated-surface-color);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-1rem);
+  transition: opacity 0.1s ease, transform 0.1s ease, visibility 0.1s ease;
+}
+
+.open__down {
+  top: calc(100% + 0.5rem);
+}
+
+.open__up {
+  bottom: calc(100% + 0.5rem);
+  transform: translateY(1rem); /* slides the other way when opening upward */
+}
+
+/* must stay below .open__up so it overrides the transform */
+.popup__open {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+  /* visibility switches on instantly so the search box can be focused */
+  transition: opacity 0.1s ease, transform 0.1s ease;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--secondary-text-color);
+}
+
+.search input {
+  flex: 1;
+  width: 0; /* ignore the input's default width */
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--primary-text-color);
+}
+
+.list {
+  max-height: 15rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none; /* still scrolls, just without the bar */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.option__active {
+  background-color: var(--border-color);
+}
+
+.empty {
+  padding: 0.5rem 0.75rem;
+  color: var(--secondary-text-color);
+}

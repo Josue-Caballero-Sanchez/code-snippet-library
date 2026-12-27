@@ -1,44 +1,26 @@
 "use client";
 
 import styles from "./code-editor.module.css";
-import { useState } from "react";
 import Editor, { type OnMount } from "@monaco-editor/react";
 
-const languages = [
-  "plaintext",
-  "typescript",
-  "javascript",
-  "html",
-  "css",
-  "json",
-  "python",
-  "csharp",
-  "markdown",
-];
+type CodeEditorProps = {
+  language: string;
+  code: string;
+  setCode: (code: string) => void;
+  onMount: (
+    editor: Parameters<OnMount>[0] | null,
+    monaco: Parameters<OnMount>[1],
+  ) => void;
+};
 
-export default function CodeEditor() {
-  const [language, setLanguage] = useState("plaintext");
-  const [code, setCode] = useState("");
-  const [editor, setEditor] = useState<Parameters<OnMount>[0] | null>(null);
-
+export default function CodeEditor({
+  language,
+  code,
+  setCode,
+  onMount,
+}: CodeEditorProps) {
   return (
     <div className={styles.code__editor__container}>
-      {/*
-      <select value={language} onChange={(e) => setLanguage(e.target.value)}>
-        {languages.map((lang) => (
-          <option key={lang} value={lang}>
-            {lang}
-          </option>
-        ))}
-      </select>
-
-      <button
-        onClick={() => editor?.getAction("editor.action.formatDocument")?.run()}
-      >
-        Format
-      </button>
-      */}
-
       <Editor
         height="100%"
         className={styles.code__editor__container}
@@ -46,7 +28,7 @@ export default function CodeEditor() {
         language={language}
         value={code}
         onChange={(value) => setCode(value ?? "")}
-        onMount={(instance) => setEditor(instance)}
+        onMount={onMount}
         options={{
           minimap: { enabled: false },
           fontSize: 14,
