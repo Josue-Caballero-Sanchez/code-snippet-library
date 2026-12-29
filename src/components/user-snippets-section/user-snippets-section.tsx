@@ -33,8 +33,9 @@ export default function UserSnippetsSection({
                 description: "",
                 date: new Date(),
                 favorite: false,
-                folder: "",
-                tags: [],
+                folder: "No folder",
+                tags: ["No tags"],
+                files: [{ id: crypto.randomUUID(), name: "File 1" }],
               },
             ]);
 

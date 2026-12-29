@@ -4,6 +4,10 @@
   min-width: 12rem;
 }
 
+.secondary__text {
+  color: var(--secondary-text-color);
+}
+
 .trigger {
   display: flex;
   align-items: center;
@@ -21,6 +25,13 @@
 
 .trigger:hover {
   background-color: var(--elevated-surface-color);
+}
+
+.trigger__text {
+  max-width: 15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chevron {

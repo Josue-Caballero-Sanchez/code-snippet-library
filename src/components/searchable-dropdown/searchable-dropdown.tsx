@@ -4,27 +4,35 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Search } from "lucide-react";
 import styles from "./searchable-dropdown.module.css";
 
-type SearchableDropdownProps = {
+type SharedProps = {
   options: string[];
-  value: string;
-  onChange(option: string): void;
   placeholder?: string;
   searchPlaceholder?: string;
   padding?: string;
+  secondaryTextOn?: string;
 };
 
-export default function SearchableDropdown({
-  options,
-  value,
-  onChange,
-  placeholder = "Select an option",
-  searchPlaceholder = "Search",
-  padding,
-}: SearchableDropdownProps) {
+// `multiple` decides the types of `value` and `onChange`
+type SearchableDropdownProps = SharedProps &
+  (
+    | { multiple?: false; value: string; onChange(option: string): void }
+    | { multiple: true; value: string[]; onChange(options: string[]): void }
+  );
+
+export default function SearchableDropdown(props: SearchableDropdownProps) {
+  const {
+    options,
+    value,
+    placeholder = "Select an option",
+    searchPlaceholder = "Search",
+    padding,
+    secondaryTextOn,
+  } = props;
+
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
-  const [pickedIndex, setPickedIndex] = useState(-1);
+  const [pickedIndices, setPickedIndices] = useState<number[]>([]);
 
   const [opensUp, setOpensUp] = useState(false);
 
@@ -96,13 +104,20 @@ export default function SearchableDropdown({
       option.toLowerCase().includes(query.trim().toLowerCase()),
     );
 
-  // Use the picked position while it still matches value, otherwise the first match
-  const selectedIndex =
-    options[pickedIndex] === value ? pickedIndex : options.indexOf(value);
+  const selectedValues = Array.isArray(value) ? value : value ? [value] : [];
+
+  // Match each selected name to a position, preferring the ones you picked
+  const selected = new Set<number>();
+  for (const name of selectedValues) {
+    const index =
+      pickedIndices.find((i) => options[i] === name && !selected.has(i)) ??
+      options.findIndex((o, i) => o === name && !selected.has(i));
+    if (index !== -1) selected.add(index);
+  }
 
   function open() {
     setQuery("");
-    setActiveIndex(Math.max(selectedIndex, 0));
+    setActiveIndex(Array.from(selected)[0] ?? 0);
     setIsOpen(true);
   }
 
@@ -112,9 +127,20 @@ export default function SearchableDropdown({
   }
 
   function select(option: string, index: number) {
-    setPickedIndex(index);
-    onChange(option);
-    close();
+    if (props.multiple) {
+      // Toggle the option and leave the menu open
+      const next = new Set(selected);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+
+      const indices = Array.from(next);
+      setPickedIndices(indices);
+      props.onChange(indices.map((i) => options[i]));
+    } else {
+      setPickedIndices([index]);
+      props.onChange(option);
+      close();
+    }
   }
 
   useEffect(() => {
@@ -168,7 +194,11 @@ export default function SearchableDropdown({
         aria-expanded={isOpen}
         style={{ padding: padding }}
       >
-        <span>{value || placeholder}</span>
+        <span
+          className={`${styles.trigger__text} ${secondaryTextOn !== undefined && value.includes(secondaryTextOn) ? styles.secondary__text : ""}`}
+        >
+          {selectedValues.join(", ") || placeholder}
+        </span>
         <ChevronDown
           size={16}
           className={`${styles.chevron} ${isOpen ? styles.chevron__open : ""}`}
@@ -201,19 +231,27 @@ export default function SearchableDropdown({
           />
         </div>
 
-        <ul className={styles.list} id={listId} role="listbox" ref={listRef}>
+        <ul
+          className={styles.list}
+          id={listId}
+          role="listbox"
+          aria-multiselectable={props.multiple}
+          ref={listRef}
+        >
           {filtered.map(({ option, index: optionIndex }, index) => (
             <li
               key={optionIndex}
               id={`${listId}-${index}`}
               role="option"
-              aria-selected={optionIndex === selectedIndex}
+              aria-selected={selected.has(optionIndex)}
               className={`${styles.option} ${index === activeIndex ? styles.option__active : ""}`}
+              // Keeps focus in the search box so the keyboard still works
+              onMouseDown={(e) => e.preventDefault()}
               onMouseMove={() => setActiveIndex(index)}
               onClick={() => select(option, optionIndex)}
             >
               {option}
-              {optionIndex === selectedIndex && <Check size={16} />}
+              {selected.has(optionIndex) && <Check size={16} />}
             </li>
           ))}
         </ul>

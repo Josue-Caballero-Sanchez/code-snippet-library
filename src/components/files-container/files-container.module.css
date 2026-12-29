@@ -26,9 +26,10 @@
 
 .trash__icon {
   cursor: pointer;
-  transition: color 0.15s ease;
+  transition: color 0.15s ease, scale 0.15s ease;
 }
 
 .trash__icon:hover {
   color: #F87171;
+  scale: 1.1;
 }
