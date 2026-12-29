@@ -98,3 +98,9 @@
 .file__wrapper {
   flex-shrink: 0;
 }
+
+.no__snippets__text {
+  padding-left: 2rem;
+  padding-top: 2rem;
+  color: var(--secondary-text-color);
+}

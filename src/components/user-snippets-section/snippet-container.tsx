@@ -2,6 +2,7 @@
 
 import styles from "./user-snippets-section.module.css";
 import CopyButton from "../copy-button/copy-button";
+import { Star } from "lucide-react";
 
 type SnippetContainerProps = {
   name: string;
@@ -9,6 +10,7 @@ type SnippetContainerProps = {
   date: Date;
   onClick(): void;
   selected?: boolean;
+  isFavorite: boolean;
 };
 
 export default function SnippetContainer({
@@ -17,6 +19,7 @@ export default function SnippetContainer({
   description,
   onClick,
   date,
+  isFavorite,
 }: SnippetContainerProps) {
   return (
     <div
@@ -24,7 +27,10 @@ export default function SnippetContainer({
       onClick={onClick}
     >
       <div>
-        <p>{name}</p>
+        <p className={styles.snippet__title__container}>
+          {isFavorite && <Star size={16} color="#FBBF24" fill="#FBBF24" />}{" "}
+          {name}
+        </p>
         <p className={styles.snippet__description}>{description}</p>
       </div>
       <div>

@@ -10,6 +10,7 @@ type SearchableDropdownProps = {
   onChange(option: string): void;
   placeholder?: string;
   searchPlaceholder?: string;
+  padding?: string;
 };
 
 export default function SearchableDropdown({
@@ -18,10 +19,12 @@ export default function SearchableDropdown({
   onChange,
   placeholder = "Select an option",
   searchPlaceholder = "Search",
+  padding,
 }: SearchableDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [pickedIndex, setPickedIndex] = useState(-1);
 
   const [opensUp, setOpensUp] = useState(false);
 
@@ -86,13 +89,20 @@ export default function SearchableDropdown({
     if (isOpen) searchRef.current?.focus({ preventScroll: true });
   }, [isOpen]);
 
-  const filtered = options.filter((option) =>
-    option.toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  // Keep each option's original position so duplicate names stay separate
+  const filtered = options
+    .map((option, index) => ({ option, index }))
+    .filter(({ option }) =>
+      option.toLowerCase().includes(query.trim().toLowerCase()),
+    );
+
+  // Use the picked position while it still matches value, otherwise the first match
+  const selectedIndex =
+    options[pickedIndex] === value ? pickedIndex : options.indexOf(value);
 
   function open() {
     setQuery("");
-    setActiveIndex(Math.max(options.indexOf(value), 0));
+    setActiveIndex(Math.max(selectedIndex, 0));
     setIsOpen(true);
   }
 
@@ -101,7 +111,8 @@ export default function SearchableDropdown({
     triggerRef.current?.focus();
   }
 
-  function select(option: string) {
+  function select(option: string, index: number) {
+    setPickedIndex(index);
     onChange(option);
     close();
   }
@@ -136,7 +147,8 @@ export default function SearchableDropdown({
       setActiveIndex((i) => Math.max(i - 1, 0));
     } else if (event.key === "Enter") {
       event.preventDefault();
-      if (filtered[activeIndex]) select(filtered[activeIndex]);
+      const active = filtered[activeIndex];
+      if (active) select(active.option, active.index);
     } else if (event.key === "Escape") {
       event.preventDefault();
       close();
@@ -154,6 +166,7 @@ export default function SearchableDropdown({
         onClick={() => (isOpen ? setIsOpen(false) : open())}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
+        style={{ padding: padding }}
       >
         <span>{value || placeholder}</span>
         <ChevronDown
@@ -189,18 +202,18 @@ export default function SearchableDropdown({
         </div>
 
         <ul className={styles.list} id={listId} role="listbox" ref={listRef}>
-          {filtered.map((option, index) => (
+          {filtered.map(({ option, index: optionIndex }, index) => (
             <li
-              key={option}
+              key={optionIndex}
               id={`${listId}-${index}`}
               role="option"
-              aria-selected={option === value}
+              aria-selected={optionIndex === selectedIndex}
               className={`${styles.option} ${index === activeIndex ? styles.option__active : ""}`}
               onMouseMove={() => setActiveIndex(index)}
-              onClick={() => select(option)}
+              onClick={() => select(option, optionIndex)}
             >
               {option}
-              {option === value && <Check size={16} />}
+              {optionIndex === selectedIndex && <Check size={16} />}
             </li>
           ))}
         </ul>

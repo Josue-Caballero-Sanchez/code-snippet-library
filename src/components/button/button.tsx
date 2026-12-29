@@ -19,7 +19,7 @@ export default function Button({
 }: ButtonProps) {
   return (
     <button
-      className={styles.button}
+      className={`${styles.button} ${noOutline ? styles.no__outline : ""}`}
       style={{
         border: noOutline ? "none" : undefined,
         color: lightText ? "var(--secondary-text-color)" : undefined,

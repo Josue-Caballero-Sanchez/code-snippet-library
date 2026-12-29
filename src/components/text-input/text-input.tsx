@@ -1,5 +1,5 @@
 import styles from "./text-input.module.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type TextInputProps = {
   placeholder?: string;
@@ -10,6 +10,8 @@ type TextInputProps = {
   focus?: boolean;
   onClickOutside?: () => void;
   onPressEnter?: (param1?: any) => void;
+  controlledValue?: string;
+  setControlledValue?: (value: string) => void;
 };
 
 export default function TextInput({
@@ -21,7 +23,10 @@ export default function TextInput({
   focus,
   onClickOutside,
   onPressEnter,
+  controlledValue,
+  setControlledValue,
 }: TextInputProps) {
+  const [internalValue, setInternalValue] = useState<string>("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -54,9 +59,15 @@ export default function TextInput({
         padding: padding,
       }}
       autoFocus={focus}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") onPressEnter?.(e.currentTarget.value);
+      onKeyDown={(event) => {
+        if (event.key === "Enter") onPressEnter?.(event.currentTarget.value);
       }}
+      value={controlledValue !== undefined ? controlledValue : internalValue}
+      onChange={(event) =>
+        controlledValue !== undefined
+          ? setControlledValue?.(event.target.value)
+          : setInternalValue(event.target.value)
+      }
     />
   );
 }

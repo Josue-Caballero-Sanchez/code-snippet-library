@@ -16,7 +16,7 @@
 .snippet__copy__button.copied,
 .snippet__copy__button.copied:hover {
   background-color: var(--light-accent-color);
-  animation: ring 0.3s ease-out;
+  animation: ring 0.2s ease-out;
 }
 
 @keyframes ring {

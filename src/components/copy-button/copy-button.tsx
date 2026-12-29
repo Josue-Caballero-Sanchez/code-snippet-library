@@ -21,7 +21,7 @@ export default function CopyButton({ padding }: CopyButtonProps) {
     }
 
     setCopied(true);
-    setTimeout(() => setCopied(false), 1200);
+    setTimeout(() => setCopied(false), 1000);
   }
 
   return (

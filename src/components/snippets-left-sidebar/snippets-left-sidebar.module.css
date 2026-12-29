@@ -23,41 +23,52 @@
   justify-content: space-between;
   align-items: center;
   background-color: transparent;
-  border: 1px solid rgba(255, 255, 255, 0);
+  border: 1px solid transparent;
   color: var(--primary-text-color);
   padding: 1rem 1.5rem;
   border-radius: 0.75rem;
   gap: 1rem;
   cursor: pointer;
-
-  transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.1s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease,
+    scale 0.1s ease;
 }
 
 .button__span {
   display: flex;
+  align-items: center;
   gap: 1rem;
 }
 
-.trash__icon {
-  transition: background-color 0.15s ease;
-}
-
-.trash__icon:hover {
-  color: #F87171;
+.button__span svg {
+  transition: translate 0.2s ease;
 }
 
 .section__container button:hover {
   background-color: var(--secondary-elevated-surface-color);
 }
 
-.section__container .selected {
-  background-color: var(--primary-accent-color);
-  transform: translateY(-1.5px);
-  box-shadow: 0 0.4rem 1rem rgba(0, 122, 255, 0.3);
+.section__container button:active {
+  scale: 0.98;
 }
 
-.section__container .selected:hover {
+.section__container button.selected {
   background-color: var(--primary-accent-color);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 0.3rem 0.8rem rgba(0, 122, 255, 0.25);
+}
+
+.trash__icon {
+  flex-shrink: 0;
+  transition: color 0.15s ease, opacity 0.15s ease, scale 0.15s ease;
+}
+
+.trash__icon:hover {
+  color: #f87171;
+  scale: 1.05;
 }
 
 .margin__top__200 {

@@ -29,9 +29,12 @@ export default function UserSnippetsSection({
               ...(oldSnippets ?? []),
               {
                 id: snippetID,
-                name: `Untitled Snippet ${(oldSnippets?.length ?? 0) + 1}`,
-                description: "No description",
+                title: "",
+                description: "",
                 date: new Date(),
+                favorite: false,
+                folder: "",
+                tags: [],
               },
             ]);
 
@@ -48,9 +51,12 @@ export default function UserSnippetsSection({
           userSnippets.map((snippet) => (
             <SnippetContainer
               key={snippet.id}
-              name={snippet.name}
-              description={snippet.description}
+              name={!snippet.title ? "Untitled Snippet" : snippet.title}
+              description={
+                !snippet.description ? "No description" : snippet.description
+              }
               date={snippet.date}
+              isFavorite={snippet.favorite}
               selected={snippet.id === selectedSnippet}
               onClick={() => setSelectedSnippet(snippet.id)}
             />
