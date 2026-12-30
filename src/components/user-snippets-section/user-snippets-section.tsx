@@ -3,12 +3,14 @@ import SearchBox from "./search-box";
 import NewButton from "./new-button";
 import SnippetContainer from "./snippet-container";
 import { SnippetType } from "../client-dashboard-components/client-dashboard-components";
+import { dexieDb } from "@/lib/db";
 
 type UserSnippetSectionProps = {
   userSnippets: SnippetType[] | null;
   setUserSnippets: React.Dispatch<React.SetStateAction<SnippetType[] | null>>;
   selectedSnippet: string | null;
   setSelectedSnippet(snippetId: string): void;
+  selectedSnippetSidebarButton: string;
 };
 
 export default function UserSnippetsSection({
@@ -16,38 +18,72 @@ export default function UserSnippetsSection({
   setUserSnippets,
   selectedSnippet,
   setSelectedSnippet,
+  selectedSnippetSidebarButton,
 }: UserSnippetSectionProps) {
+  async function handleNewButtonClick() {
+    if (selectedSnippetSidebarButton !== "trash") {
+      const snippetID = crypto.randomUUID();
+      const newSnippet = {
+        id: snippetID,
+        title: "",
+        description: "",
+        date: new Date(),
+        favorite: selectedSnippetSidebarButton === "favorites" ? true : false,
+        folder: "No folder",
+        tags: ["No tags"],
+        files: [{ id: crypto.randomUUID(), name: "File 1" }],
+        code: "",
+        language: "plaintext",
+        isTrash: false,
+      };
+
+      try {
+        await dexieDb.snippets.add(newSnippet);
+        console.log("Success!");
+      } catch (error) {
+        console.log("error!");
+      }
+
+      setUserSnippets((oldSnippets) => [...(oldSnippets ?? []), newSnippet]);
+
+      setSelectedSnippet(snippetID);
+    } else {
+      try {
+        await dexieDb.snippets.filter((item) => item.isTrash === true).delete();
+        setUserSnippets((prev) =>
+          prev ? prev?.filter((item) => item.isTrash !== true) : null,
+        );
+        console.log("Success!");
+      } catch (error) {
+        console.log("error!");
+      }
+    }
+  }
+
   return (
     <div className={styles.main__container}>
       <div className={styles.top__container}>
         <SearchBox />
         <NewButton
-          onClick={() => {
-            const snippetID = crypto.randomUUID();
-
-            setUserSnippets((oldSnippets) => [
-              ...(oldSnippets ?? []),
-              {
-                id: snippetID,
-                title: "",
-                description: "",
-                date: new Date(),
-                favorite: false,
-                folder: "No folder",
-                tags: ["No tags"],
-                files: [{ id: crypto.randomUUID(), name: "File 1" }],
-              },
-            ]);
-
-            setSelectedSnippet(snippetID);
-          }}
+          text={
+            selectedSnippetSidebarButton === "trash" ? "Empty Trash" : "New"
+          }
+          showIcon={selectedSnippetSidebarButton === "trash" ? false : true}
+          isTrashButton={
+            selectedSnippetSidebarButton === "trash" ? true : false
+          }
+          onClick={handleNewButtonClick}
         />
       </div>
       <div className={styles.snippets__container}>
         {!userSnippets || userSnippets.length <= 0 ? (
-          <p className={styles.no__snippets__message}>
-            No snippets yet. Press New to add one.
-          </p>
+          selectedSnippetSidebarButton !== "trash" ? (
+            <p className={styles.no__snippets__message}>
+              No snippets yet. Press New to add one.
+            </p>
+          ) : (
+            <p className={styles.no__snippets__message}>Trash is empty.</p>
+          )
         ) : (
           userSnippets.map((snippet) => (
             <SnippetContainer
@@ -56,7 +92,11 @@ export default function UserSnippetsSection({
               description={
                 !snippet.description ? "No description" : snippet.description
               }
-              date={snippet.date}
+              date={snippet.date.toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })}
               isFavorite={snippet.favorite}
               selected={snippet.id === selectedSnippet}
               onClick={() => setSelectedSnippet(snippet.id)}

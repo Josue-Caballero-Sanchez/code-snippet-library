@@ -11,6 +11,7 @@ import SearchableDropdown from "../searchable-dropdown/searchable-dropdown";
 import { OnMount } from "@monaco-editor/react";
 import { useState } from "react";
 import { SnippetType } from "../client-dashboard-components/client-dashboard-components";
+import { dexieDb } from "@/lib/db";
 
 type SnippetInputsSectionProps = {
   selectedSnippet: string | null;
@@ -20,6 +21,7 @@ type SnippetInputsSectionProps = {
   folders: string[];
   setUserSnippets: React.Dispatch<React.SetStateAction<SnippetType[] | null>>;
   tags: string[];
+  statusText: string;
 };
 
 export type FileItem = {
@@ -39,12 +41,9 @@ export default function SnippetInputsSection({
   folders,
   setUserSnippets,
   tags,
+  statusText,
 }: SnippetInputsSectionProps) {
   const [supportedLanguages, setSupportedLanguages] = useState<string[]>([]);
-  const [codeEditorLanguage, setCodeEditorLanguage] = useState(
-    DEFAULT_CODE_EDITOR_LANGUAGE,
-  );
-  const [codeValue, setCodeValue] = useState("");
   const [codeEditor, setCodeEditor] = useState<Parameters<OnMount>[0] | null>(
     null,
   );
@@ -73,10 +72,6 @@ export default function SnippetInputsSection({
     if (codeEditor) {
       codeEditor.getAction("editor.action.formatDocument")?.run();
     }
-  }
-
-  function handleCodeEditorLanguageChange(value: string): void {
-    setCodeEditorLanguage(value);
   }
 
   function handleDeleteFileClick(fileId: string): void {
@@ -155,12 +150,8 @@ export default function SnippetInputsSection({
                 <Button
                   text="Move to Trash"
                   icon={<Trash size={16} color="#F87171" />}
-                  onClick={() => {
-                    setUserSnippets(
-                      (prev) =>
-                        prev &&
-                        prev?.filter((item) => item.id !== selectedSnippet),
-                    );
+                  onClick={async () => {
+                    updateSelectedSnippet({ isTrash: true });
                     setSelectedSnippet(null);
                   }}
                 />
@@ -273,20 +264,28 @@ export default function SnippetInputsSection({
                 ></Button>
                 <SearchableDropdown
                   options={supportedLanguages}
-                  value={codeEditorLanguage}
-                  onChange={handleCodeEditorLanguageChange}
+                  value={
+                    selectedSnippetInfo?.language ??
+                    DEFAULT_CODE_EDITOR_LANGUAGE
+                  }
+                  onChange={(language) =>
+                    updateSelectedSnippet({ language: language })
+                  }
                   placeholder="Select an option"
                   searchPlaceholder="Search"
                 />
               </div>
             </div>
             <CodeEditor
-              language={codeEditorLanguage}
-              code={codeValue}
-              setCode={setCodeValue}
+              language={
+                selectedSnippetInfo?.language ?? DEFAULT_CODE_EDITOR_LANGUAGE
+              }
+              code={selectedSnippetInfo?.code ?? ""}
+              setCode={(text) => updateSelectedSnippet({ code: text })}
               onMount={handleCodeEditorMount}
             />
           </div>
+          <p className={styles.status__text}>{statusText}</p>
         </>
       )}
     </div>

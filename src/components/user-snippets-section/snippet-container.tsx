@@ -7,7 +7,7 @@ import { Star } from "lucide-react";
 type SnippetContainerProps = {
   name: string;
   description: string;
-  date: Date;
+  date: string;
   onClick(): void;
   selected?: boolean;
   isFavorite: boolean;
@@ -35,7 +35,7 @@ export default function SnippetContainer({
       </div>
       <div>
         <CopyButton />
-        <p className={styles.snippet__date}>{date.toDateString()}</p>
+        <p className={styles.snippet__date}>{date}</p>
       </div>
     </div>
   );
