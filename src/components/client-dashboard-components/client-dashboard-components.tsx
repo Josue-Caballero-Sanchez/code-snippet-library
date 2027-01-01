@@ -17,6 +17,13 @@ export type FolderType = {
   name: string;
 };
 
+export type FileType = {
+  id: string;
+  name: string;
+  codingLanguage: string;
+  code: string;
+};
+
 export type SnippetType = {
   id: string;
   title: string;
@@ -25,9 +32,7 @@ export type SnippetType = {
   favorite: boolean;
   folder: string;
   tags: string[];
-  files: FileItem[];
-  code: string;
-  language: string;
+  files: FileType[];
   isTrash: boolean;
 };
 
@@ -46,6 +51,7 @@ export default function ClientDashboardComponents({
   const [userSnippets, setUserSnippets] = useState<SnippetType[] | null>(null);
   const [selectedSnippet, setSelectedSnippet] = useState<string | null>(null);
   const [statusText, setStatusText] = useState<string>(DEFAULT_STATUS_TEXT);
+  const [selectedFile, setSelectedFile] = useState<string>("");
   const statusTextTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const visibleSnippets =
@@ -55,11 +61,27 @@ export default function ClientDashboardComponents({
 
       if (selectedSnippetLeftSidebarButton === "favorites")
         return item.favorite;
+      if (
+        folders
+          .map((item) => item.id)
+          .includes(selectedSnippetLeftSidebarButton)
+      )
+        return item.folder === selectedSnippetLeftSidebarButton;
+      if (
+        tags.map((item) => item.id).includes(selectedSnippetLeftSidebarButton)
+      )
+        return item.tags.includes(selectedSnippetLeftSidebarButton);
       return true;
     }) ?? null;
 
+  const selectedSnippetInfo = userSnippets?.find(
+    (item) => item.id === selectedSnippet,
+  );
+
   useEffect(() => {
     fetchSnippetsFromDexie();
+    fetchFoldersFromDexie();
+    fetchTagsFromDexie();
   }, []);
 
   async function fetchSnippetsFromDexie() {
@@ -71,9 +93,23 @@ export default function ClientDashboardComponents({
     }
   }
 
-  const selectedSnippetInfo = userSnippets?.find(
-    (item) => item.id === selectedSnippet,
-  );
+  async function fetchFoldersFromDexie() {
+    try {
+      const data = await dexieDb.folders.toArray();
+      setFolders(data);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  async function fetchTagsFromDexie() {
+    try {
+      const data = await dexieDb.tags.toArray();
+      setTags(data);
+    } catch (error) {
+      console.error(error);
+    }
+  }
 
   async function updateSelectedSnippet(updates: Partial<SnippetType>) {
     clearTimeout(statusTextTimer.current);
@@ -130,6 +166,7 @@ export default function ClientDashboardComponents({
           selectedSnippet={selectedSnippet}
           setSelectedSnippet={setSelectedSnippet}
           selectedSnippetSidebarButton={selectedSnippetLeftSidebarButton}
+          setSelectedFile={setSelectedFile}
         />
       </div>
       <div className={styles.snippet__info__container}>
@@ -138,10 +175,12 @@ export default function ClientDashboardComponents({
           selectedSnippetInfo={selectedSnippetInfo ?? null}
           updateSelectedSnippet={updateSelectedSnippet}
           selectedSnippet={selectedSnippet}
-          folders={folders.map((folder) => folder.name)}
+          folders={folders}
           setUserSnippets={setUserSnippets}
-          tags={tags.map((tag) => tag.name)}
+          tags={tags}
           statusText={statusText}
+          selectedFile={selectedFile}
+          setSelectedFile={setSelectedFile}
         />
       </div>
     </>

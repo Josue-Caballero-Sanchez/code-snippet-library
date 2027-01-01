@@ -4,15 +4,21 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Search } from "lucide-react";
 import styles from "./searchable-dropdown.module.css";
 
+export type DropdownOption = {
+  id: string;
+  name: string;
+};
+
 type SharedProps = {
-  options: string[];
+  options: string[] | DropdownOption[];
   placeholder?: string;
   searchPlaceholder?: string;
   padding?: string;
   secondaryTextOn?: string;
 };
 
-// `multiple` decides the types of `value` and `onChange`
+// `multiple` decides the types of `value` and `onChange`.
+// Values are ids for object options, or the strings themselves.
 type SearchableDropdownProps = SharedProps &
   (
     | { multiple?: false; value: string; onChange(option: string): void }
@@ -97,23 +103,44 @@ export default function SearchableDropdown(props: SearchableDropdownProps) {
     if (isOpen) searchRef.current?.focus({ preventScroll: true });
   }, [isOpen]);
 
+  // Turn both kinds of option into { id, name }
+  const isStringOptions =
+    options.length === 0 || typeof options[0] === "string";
+  const items: DropdownOption[] = (options as (string | DropdownOption)[]).map(
+    (option) =>
+      typeof option === "string" ? { id: option, name: option } : option,
+  );
+
   // Keep each option's original position so duplicate names stay separate
-  const filtered = options
-    .map((option, index) => ({ option, index }))
-    .filter(({ option }) =>
-      option.toLowerCase().includes(query.trim().toLowerCase()),
+  const filtered = items
+    .map((item, index) => ({ ...item, index }))
+    .filter(({ name }) =>
+      name.toLowerCase().includes(query.trim().toLowerCase()),
     );
 
   const selectedValues = Array.isArray(value) ? value : value ? [value] : [];
 
-  // Match each selected name to a position, preferring the ones you picked
+  // Match each selected value to a position, preferring the ones you picked
   const selected = new Set<number>();
-  for (const name of selectedValues) {
+  for (const id of selectedValues) {
     const index =
-      pickedIndices.find((i) => options[i] === name && !selected.has(i)) ??
-      options.findIndex((o, i) => o === name && !selected.has(i));
+      pickedIndices.find((i) => items[i]?.id === id && !selected.has(i)) ??
+      items.findIndex((item, i) => item.id === id && !selected.has(i));
     if (index !== -1) selected.add(index);
   }
+
+  // Show names, never raw ids
+  const selectedText = selectedValues
+    .map(
+      (id) =>
+        items.find((item) => item.id === id)?.name ??
+        (isStringOptions ? id : ""),
+    )
+    .filter(Boolean)
+    .join(", ");
+
+  const useSecondaryText =
+    secondaryTextOn !== undefined && selectedValues.includes(secondaryTextOn);
 
   function open() {
     setQuery("");
@@ -126,7 +153,7 @@ export default function SearchableDropdown(props: SearchableDropdownProps) {
     triggerRef.current?.focus();
   }
 
-  function select(option: string, index: number) {
+  function select(id: string, index: number) {
     if (props.multiple) {
       // Toggle the option and leave the menu open
       const next = new Set(selected);
@@ -135,10 +162,10 @@ export default function SearchableDropdown(props: SearchableDropdownProps) {
 
       const indices = Array.from(next);
       setPickedIndices(indices);
-      props.onChange(indices.map((i) => options[i]));
+      props.onChange(indices.map((i) => items[i].id));
     } else {
       setPickedIndices([index]);
-      props.onChange(option);
+      props.onChange(id);
       close();
     }
   }
@@ -174,7 +201,7 @@ export default function SearchableDropdown(props: SearchableDropdownProps) {
     } else if (event.key === "Enter") {
       event.preventDefault();
       const active = filtered[activeIndex];
-      if (active) select(active.option, active.index);
+      if (active) select(active.id, active.index);
     } else if (event.key === "Escape") {
       event.preventDefault();
       close();
@@ -195,9 +222,9 @@ export default function SearchableDropdown(props: SearchableDropdownProps) {
         style={{ padding: padding }}
       >
         <span
-          className={`${styles.trigger__text} ${secondaryTextOn !== undefined && value.includes(secondaryTextOn) ? styles.secondary__text : ""}`}
+          className={`${styles.trigger__text} ${useSecondaryText ? styles.secondary__text : ""}`}
         >
-          {selectedValues.join(", ") || placeholder}
+          {selectedText || placeholder}
         </span>
         <ChevronDown
           size={16}
@@ -238,7 +265,7 @@ export default function SearchableDropdown(props: SearchableDropdownProps) {
           aria-multiselectable={props.multiple}
           ref={listRef}
         >
-          {filtered.map(({ option, index: optionIndex }, index) => (
+          {filtered.map(({ id, name, index: optionIndex }, index) => (
             <li
               key={optionIndex}
               id={`${listId}-${index}`}
@@ -248,9 +275,9 @@ export default function SearchableDropdown(props: SearchableDropdownProps) {
               // Keeps focus in the search box so the keyboard still works
               onMouseDown={(e) => e.preventDefault()}
               onMouseMove={() => setActiveIndex(index)}
-              onClick={() => select(option, optionIndex)}
+              onClick={() => select(id, optionIndex)}
             >
-              {option}
+              {name}
               {selected.has(optionIndex) && <Check size={16} />}
             </li>
           ))}

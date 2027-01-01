@@ -4,6 +4,7 @@ import { CodeXml, Star, Trash, Plus, Folder, Tag } from "lucide-react";
 import SnippetsSidebarButton from "./snippets-sidebar-button";
 import TextInput from "../text-input/text-input";
 import type { FolderType } from "../client-dashboard-components/client-dashboard-components";
+import { dexieDb } from "@/lib/db";
 
 type SnippetsLeftSidebarProps = {
   logo: React.ReactNode;
@@ -62,13 +63,30 @@ export default function SnippetsLeftSidebar({
             text={folder.name}
             handleClick={() => setSelectedMainButton(folder.id)}
             selected={selectedMainButton === folder.id}
-            deletable={true}
-            onIconClick={() => {
-              setFolders((oldFolders) =>
-                oldFolders.filter((thisFolder) => thisFolder.id !== folder.id),
-              );
-
-              setSelectedMainButton("allSnippets");
+            onRename={async (name) => {
+              try {
+                await dexieDb.folders.update(folder.id, { name });
+                setFolders((prev) =>
+                  prev.map((item) =>
+                    item.id === folder.id ? { ...item, name } : item,
+                  ),
+                );
+              } catch (error) {
+                console.error(error);
+              }
+            }}
+            onDelete={async () => {
+              try {
+                await dexieDb.folders.delete(folder.id);
+                setFolders((prev) =>
+                  prev.filter((item) => item.id !== folder.id),
+                );
+                if (selectedMainButton === folder.id) {
+                  setSelectedMainButton("allSnippets");
+                }
+              } catch (error) {
+                console.error(error);
+              }
             }}
           />
         ))}
@@ -82,11 +100,16 @@ export default function SnippetsLeftSidebar({
             padding="1rem"
             focus={true}
             onClickOutside={() => setNewFolderClicked(false)}
-            onPressEnter={(value) => {
-              setFolders((oldFolders) => [
-                ...oldFolders,
-                { id: crypto.randomUUID(), name: value },
-              ]);
+            onPressEnter={async (value) => {
+              const newFolder = { id: crypto.randomUUID(), name: value };
+
+              try {
+                await dexieDb.folders.add(newFolder);
+                setFolders((oldFolders) => [...oldFolders, newFolder]);
+              } catch (error) {
+                console.error(error);
+              }
+
               setNewFolderClicked(false);
             }}
           />
@@ -111,12 +134,28 @@ export default function SnippetsLeftSidebar({
             text={tag.name}
             handleClick={() => setSelectedMainButton(tag.id)}
             selected={selectedMainButton === tag.id}
-            deletable={true}
-            onIconClick={() => {
-              setTags((oldTags) =>
-                oldTags.filter((thisTag) => thisTag.id != tag.id),
-              );
-              setSelectedMainButton("allSnippets");
+            onRename={async (name) => {
+              try {
+                await dexieDb.tags.update(tag.id, { name });
+                setTags((prev) =>
+                  prev.map((item) =>
+                    item.id === tag.id ? { ...item, name } : item,
+                  ),
+                );
+              } catch (error) {
+                console.error(error);
+              }
+            }}
+            onDelete={async () => {
+              try {
+                await dexieDb.tags.delete(tag.id);
+                setTags((prev) => prev.filter((item) => item.id !== tag.id));
+                if (selectedMainButton === tag.id) {
+                  setSelectedMainButton("allSnippets");
+                }
+              } catch (error) {
+                console.error(error);
+              }
             }}
           />
         ))}
@@ -129,11 +168,16 @@ export default function SnippetsLeftSidebar({
             padding="1rem"
             focus={true}
             onClickOutside={() => setNewTagClicked(false)}
-            onPressEnter={(value) => {
-              setTags((oldTags) => [
-                ...oldTags,
-                { id: crypto.randomUUID(), name: value },
-              ]);
+            onPressEnter={async (value) => {
+              const newTag = { id: crypto.randomUUID(), name: value };
+
+              try {
+                await dexieDb.tags.add(newTag);
+                setTags((oldTags) => [...oldTags, newTag]);
+              } catch (error) {
+                console.error(error);
+              }
+
               setNewTagClicked(false);
             }}
           />

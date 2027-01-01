@@ -4,6 +4,7 @@ import NewButton from "./new-button";
 import SnippetContainer from "./snippet-container";
 import { SnippetType } from "../client-dashboard-components/client-dashboard-components";
 import { dexieDb } from "@/lib/db";
+import { PanelLeft } from "lucide-react";
 
 type UserSnippetSectionProps = {
   userSnippets: SnippetType[] | null;
@@ -11,6 +12,7 @@ type UserSnippetSectionProps = {
   selectedSnippet: string | null;
   setSelectedSnippet(snippetId: string): void;
   selectedSnippetSidebarButton: string;
+  setSelectedFile(fileId: string): void;
 };
 
 export default function UserSnippetsSection({
@@ -19,6 +21,7 @@ export default function UserSnippetsSection({
   selectedSnippet,
   setSelectedSnippet,
   selectedSnippetSidebarButton,
+  setSelectedFile,
 }: UserSnippetSectionProps) {
   async function handleNewButtonClick() {
     if (selectedSnippetSidebarButton !== "trash") {
@@ -31,9 +34,14 @@ export default function UserSnippetsSection({
         favorite: selectedSnippetSidebarButton === "favorites" ? true : false,
         folder: "No folder",
         tags: ["No tags"],
-        files: [{ id: crypto.randomUUID(), name: "File 1" }],
-        code: "",
-        language: "plaintext",
+        files: [
+          {
+            id: crypto.randomUUID(),
+            name: "File 1",
+            codingLanguage: "plaintext",
+            code: "",
+          },
+        ],
         isTrash: false,
       };
 
@@ -47,6 +55,7 @@ export default function UserSnippetsSection({
       setUserSnippets((oldSnippets) => [...(oldSnippets ?? []), newSnippet]);
 
       setSelectedSnippet(snippetID);
+      setSelectedFile(newSnippet.files[0].id);
     } else {
       try {
         await dexieDb.snippets.filter((item) => item.isTrash === true).delete();
@@ -63,6 +72,7 @@ export default function UserSnippetsSection({
   return (
     <div className={styles.main__container}>
       <div className={styles.top__container}>
+        <PanelLeft className={styles.panel__left__icon} />
         <SearchBox />
         <NewButton
           text={
@@ -99,7 +109,10 @@ export default function UserSnippetsSection({
               })}
               isFavorite={snippet.favorite}
               selected={snippet.id === selectedSnippet}
-              onClick={() => setSelectedSnippet(snippet.id)}
+              onClick={() => {
+                setSelectedSnippet(snippet.id);
+                setSelectedFile(snippet.files[0].id);
+              }}
             />
           ))
         )}

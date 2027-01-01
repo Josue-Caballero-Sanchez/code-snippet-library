@@ -2,14 +2,15 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background-color: var(--elevated-surface-color);
+  background-color: transparent;
   border-radius: 0.75rem;
   padding: 0.5rem;
+  cursor: pointer;
+  background-color: var(--elevated-surface-color);
 }
 
-.file__main__container:focus-within {
-  outline: 2px solid var(--primary-accent-color);
-  outline-offset: 1px; 
+.selected {
+  outline: 1px solid var(--primary-accent-color);
 }
 
 .file__container {
@@ -18,18 +19,61 @@
   border: none;
   border-radius: 0.75rem;
   color: var(--primary-text-color);
+  cursor: pointer;
 }
 
 .file__container:focus {
   outline: none;
 }
 
-.trash__icon {
+.menu__button {
+  display: flex;
+  background: transparent;
+  border: none;
+  color: inherit;
   cursor: pointer;
+
   transition: color 0.15s ease, scale 0.15s ease;
 }
 
-.trash__icon:hover {
-  color: #F87171;
-  scale: 1.1;
+.menu__button:hover {
+  color: var(--primary-accent-color);
+  scale: 1.2;
+}
+
+.menu {
+  position: fixed; /* so a scrolling parent can't clip it */
+  z-index: 20;
+  min-width: 9rem;
+  padding: 0.4rem;
+  background-color: var(--elevated-surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  background: transparent;
+  border: none;
+  border-radius: 0.5rem;
+  color: var(--primary-text-color);
+  cursor: pointer;
+  min-width: 12rem;
+}
+
+.menu button:hover {
+  background-color: var(--border-color);
+}
+
+.menu .delete__option {
+  color: #f87171;
+}
+
+.editing {
+  cursor: text;
 }

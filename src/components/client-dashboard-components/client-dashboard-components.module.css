@@ -16,3 +16,17 @@
   padding: 1.25rem;
   min-width: 0;
 }
+
+@media (max-width: 1100px) {
+  .left__sidebar__container {
+    display: none;
+    border-right: none;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .snippets__container {
+    display: none;
+  }
+}

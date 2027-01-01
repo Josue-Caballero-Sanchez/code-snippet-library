@@ -10,18 +10,22 @@ import CodeEditor from "../code-editor/code-editor";
 import SearchableDropdown from "../searchable-dropdown/searchable-dropdown";
 import { OnMount } from "@monaco-editor/react";
 import { useState } from "react";
-import { SnippetType } from "../client-dashboard-components/client-dashboard-components";
-import { dexieDb } from "@/lib/db";
+import {
+  FolderType,
+  SnippetType,
+} from "../client-dashboard-components/client-dashboard-components";
 
 type SnippetInputsSectionProps = {
   selectedSnippet: string | null;
   setSelectedSnippet(item: string | null): void;
   selectedSnippetInfo: SnippetType | null;
   updateSelectedSnippet(updates: Partial<SnippetType>): void;
-  folders: string[];
+  folders: FolderType[];
   setUserSnippets: React.Dispatch<React.SetStateAction<SnippetType[] | null>>;
-  tags: string[];
+  tags: FolderType[];
   statusText: string;
+  selectedFile: string;
+  setSelectedFile(fileId: string): void;
 };
 
 export type FileItem = {
@@ -42,6 +46,8 @@ export default function SnippetInputsSection({
   setUserSnippets,
   tags,
   statusText,
+  selectedFile,
+  setSelectedFile,
 }: SnippetInputsSectionProps) {
   const [supportedLanguages, setSupportedLanguages] = useState<string[]>([]);
   const [codeEditor, setCodeEditor] = useState<Parameters<OnMount>[0] | null>(
@@ -176,7 +182,10 @@ export default function SnippetInputsSection({
                 <div className={styles.horizontal__container}>
                   <p>Folder</p>
                   <SearchableDropdown
-                    options={[...folders, NO_FOLDER_TEXT]}
+                    options={[
+                      ...folders,
+                      { id: NO_FOLDER_TEXT, name: NO_FOLDER_TEXT },
+                    ]}
                     value={selectedSnippetInfo?.folder ?? NO_FOLDER_TEXT}
                     placeholder="Select folder"
                     secondaryTextOn={NO_FOLDER_TEXT}
@@ -192,10 +201,13 @@ export default function SnippetInputsSection({
                   <p>Tags</p>
                   <SearchableDropdown
                     multiple={true}
-                    options={[...tags, NO_TAGS_TEXT]}
+                    options={[
+                      ...tags,
+                      { id: NO_TAGS_TEXT, name: NO_TAGS_TEXT },
+                    ]}
                     value={selectedSnippetInfo?.tags ?? [NO_TAGS_TEXT]}
                     secondaryTextOn={NO_TAGS_TEXT}
-                    onChange={(options) => {
+                    onChange={async (options) => {
                       if (
                         options[options.length - 1] === NO_TAGS_TEXT ||
                         options.length <= 0
@@ -234,6 +246,8 @@ export default function SnippetInputsSection({
                       })
                     }
                     handleDelete={() => handleDeleteFileClick(file.id)}
+                    onClick={(fileId) => setSelectedFile(fileId)}
+                    selected={selectedFile === file.id}
                   />
                 ))}
                 <Button
@@ -245,6 +259,8 @@ export default function SnippetInputsSection({
                         {
                           id: crypto.randomUUID(),
                           name: `File ${selectedSnippetInfo?.files.length !== undefined ? selectedSnippetInfo.files.length + 1 : 1}`,
+                          codingLanguage: DEFAULT_CODE_EDITOR_LANGUAGE,
+                          code: "",
                         },
                       ],
                     })
@@ -265,11 +281,18 @@ export default function SnippetInputsSection({
                 <SearchableDropdown
                   options={supportedLanguages}
                   value={
-                    selectedSnippetInfo?.language ??
-                    DEFAULT_CODE_EDITOR_LANGUAGE
+                    selectedSnippetInfo?.files.find(
+                      (item) => item.id === selectedFile,
+                    )?.codingLanguage ?? DEFAULT_CODE_EDITOR_LANGUAGE
                   }
                   onChange={(language) =>
-                    updateSelectedSnippet({ language: language })
+                    updateSelectedSnippet({
+                      files: selectedSnippetInfo?.files.map((item) =>
+                        item.id === selectedFile
+                          ? { ...item, codingLanguage: language }
+                          : item,
+                      ),
+                    })
                   }
                   placeholder="Select an option"
                   searchPlaceholder="Search"
@@ -278,10 +301,22 @@ export default function SnippetInputsSection({
             </div>
             <CodeEditor
               language={
-                selectedSnippetInfo?.language ?? DEFAULT_CODE_EDITOR_LANGUAGE
+                selectedSnippetInfo?.files.find(
+                  (item) => item.id === selectedFile,
+                )?.codingLanguage ?? DEFAULT_CODE_EDITOR_LANGUAGE
               }
-              code={selectedSnippetInfo?.code ?? ""}
-              setCode={(text) => updateSelectedSnippet({ code: text })}
+              code={
+                selectedSnippetInfo?.files.find(
+                  (item) => item.id === selectedFile,
+                )?.code ?? ""
+              }
+              setCode={(text) =>
+                updateSelectedSnippet({
+                  files: selectedSnippetInfo?.files.map((item) =>
+                    item.id === selectedFile ? { ...item, code: text } : item,
+                  ),
+                })
+              }
               onMount={handleCodeEditorMount}
             />
           </div>

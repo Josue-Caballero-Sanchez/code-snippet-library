@@ -61,16 +61,6 @@
     0 0.3rem 0.8rem rgba(0, 122, 255, 0.25);
 }
 
-.trash__icon {
-  flex-shrink: 0;
-  transition: color 0.15s ease, opacity 0.15s ease, scale 0.15s ease;
-}
-
-.trash__icon:hover {
-  color: #f87171;
-  scale: 1.1;
-}
-
 .margin__top__200 {
   margin-top: 2rem;
 }
@@ -83,4 +73,69 @@
 
 .secondary__text__color {
   color: var(--secondary-text-color) !important;
+}
+
+.row {
+  position: relative;
+  display: grid;
+}
+
+.section__container .has__menu {
+  padding-right: 4rem;
+}
+
+.section__container .row:hover > .row__main:not(.selected) {
+  background-color: var(--secondary-elevated-surface-color);
+}
+
+.section__container .menu__button {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  translate: 0 -50%;
+  padding: 0.4rem;
+
+  transition: color 0.15s ease, scale 0.15s ease;
+}
+
+.section__container .menu__button:hover {
+  background-color: transparent;
+  color: var(--primary-accent-color);
+  scale: 1.2;
+}
+
+.menu {
+  position: fixed;
+  z-index: 20;
+  min-width: 12rem;
+  padding: 0.4rem;
+  background-color: var(--elevated-surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.section__container .menu button {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0.6rem 0.75rem;
+}
+
+.section__container .menu .delete__option {
+  color: #f87171;
+}
+
+.rename__input {
+  min-width: 0;
+  padding: 1rem 1.5rem;
+  font: inherit;
+  color: var(--primary-text-color);
+  background: transparent;
+  border: 1px solid var(--primary-accent-color);
+  border-radius: 0.75rem;
+  outline: none;
+}
+
+.section__container .row__main.selected + div .menu__button:hover {
+  color: white;
 }

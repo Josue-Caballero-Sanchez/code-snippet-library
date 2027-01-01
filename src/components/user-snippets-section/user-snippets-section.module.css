@@ -5,6 +5,7 @@
 
 .top__container {
   display: flex;
+  align-items: center;
   border-bottom: 1px solid rgba(255, 255, 255, 0.2);
   padding-bottom: 1rem;
   padding: 1.25rem;
@@ -16,9 +17,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  flex: 1;
   cursor: text;
   min-width: 15rem;
+  flex: 3.25;
 }
 
 .search__icon {
@@ -33,7 +34,7 @@
   background-color: var(--secondary-background-color);
   color: var(--primary-text-color);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 0.75rem 0.75rem 0.5rem 3rem;
+  padding: 0.75rem 3rem;
   border-radius: 0.75rem;
 }
 
@@ -49,13 +50,16 @@
 .top__container button {
   display: flex;
   align-items: center;
+  justify-content: center;
   background-color: var(--primary-accent-color);
   border: none;
   color: var(--primary-text-color);
-  padding: 0.5rem 1.25rem;
+  padding: 0.75rem 1.25rem;
   border-radius: 0.75rem;
   gap: 0.5rem;
   cursor: pointer;
+  flex: 1;
+  white-space: nowrap;
 
   transition:
     background-color 0.2s ease,
@@ -99,7 +103,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.4rem;
+  gap: 1rem;
+  padding: 1.25rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 1rem;
   margin-bottom: 0.75rem;
@@ -114,6 +119,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  white-space: nowrap;
 }
 
 .snippet__container:hover {
@@ -139,4 +145,9 @@
   color: var(--secondary-text-color);
   font-size: 1.2rem;
   margin-top: 0.5rem;
+}
+
+.panel__left__icon {
+  margin-right: 0.5rem;
+  display: none;
 }
