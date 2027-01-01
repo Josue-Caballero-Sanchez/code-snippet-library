@@ -7,6 +7,7 @@ type ButtonProps = {
   noOutline?: boolean;
   lightText?: boolean;
   minWidth?: string;
+  disabled?: boolean;
 };
 
 export default function Button({
@@ -16,16 +17,17 @@ export default function Button({
   noOutline,
   lightText,
   minWidth,
+  disabled,
 }: ButtonProps) {
   return (
     <button
-      className={`${styles.button} ${noOutline ? styles.no__outline : ""}`}
+      className={`${styles.button} ${noOutline ? styles.no__outline : ""} ${disabled ? styles.disabled : ""}`}
       style={{
         border: noOutline ? "none" : undefined,
         color: lightText ? "var(--secondary-text-color)" : undefined,
         minWidth: minWidth ? minWidth : undefined,
       }}
-      onClick={onClick}
+      onClick={() => (!disabled && onClick !== undefined ? onClick() : "")}
     >
       {icon} {text}
     </button>

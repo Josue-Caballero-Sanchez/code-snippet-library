@@ -77,7 +77,7 @@ export default function SnippetsSidebarButton({
     <div className={styles.row}>
       <button
         type="button"
-        className={`${styles.row__main} ${hasMenu ? styles.has__menu : ""} ${secondaryTextColor ? styles.secondary__text__color : ""} ${selected ? styles.selected : ""}`}
+        className={`${styles.row__main} ${hasMenu ? styles.has__menu : ""} ${secondaryTextColor ? styles.secondary__text__color : ""} ${selected ? styles.selected : ""} ${menu !== null ? styles.has__menu__open : ""}`}
         onClick={handleClick}
       >
         <span className={styles.button__span}>

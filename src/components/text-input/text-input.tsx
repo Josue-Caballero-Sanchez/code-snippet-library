@@ -12,6 +12,7 @@ type TextInputProps = {
   onPressEnter?: (param1?: any) => void;
   controlledValue?: string;
   setControlledValue?: (value: string) => void;
+  disabled?: boolean;
 };
 
 export default function TextInput({
@@ -25,6 +26,7 @@ export default function TextInput({
   onPressEnter,
   controlledValue,
   setControlledValue,
+  disabled,
 }: TextInputProps) {
   const [internalValue, setInternalValue] = useState<string>("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -49,9 +51,10 @@ export default function TextInput({
     <input
       ref={inputRef}
       type="text"
-      className={styles.input}
+      className={`${styles.input} ${disabled ? styles.disabled : ""}`}
       placeholder={placeholder}
       size={10}
+      disabled={disabled}
       style={{
         fontSize: fontSize,
         fontWeight: fontWeight,

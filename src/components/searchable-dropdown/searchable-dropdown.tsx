@@ -15,6 +15,7 @@ type SharedProps = {
   searchPlaceholder?: string;
   padding?: string;
   secondaryTextOn?: string;
+  disabled?: boolean;
 };
 
 // `multiple` decides the types of `value` and `onChange`.
@@ -33,6 +34,7 @@ export default function SearchableDropdown(props: SearchableDropdownProps) {
     searchPlaceholder = "Search",
     padding,
     secondaryTextOn,
+    disabled,
   } = props;
 
   const [isOpen, setIsOpen] = useState(false);
@@ -215,20 +217,20 @@ export default function SearchableDropdown(props: SearchableDropdownProps) {
       <button
         ref={triggerRef}
         type="button"
-        className={styles.trigger}
-        onClick={() => (isOpen ? setIsOpen(false) : open())}
+        className={`${styles.trigger} ${disabled ? styles.disabled__trigger : ""}`}
+        onClick={() => !disabled && (isOpen ? setIsOpen(false) : open())}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         style={{ padding: padding }}
       >
         <span
-          className={`${styles.trigger__text} ${useSecondaryText ? styles.secondary__text : ""}`}
+          className={`${styles.trigger__text} ${useSecondaryText ? styles.secondary__text : ""} ${disabled ? styles.disabled : ""}`}
         >
           {selectedText || placeholder}
         </span>
         <ChevronDown
           size={16}
-          className={`${styles.chevron} ${isOpen ? styles.chevron__open : ""}`}
+          className={`${styles.chevron} ${isOpen ? styles.chevron__open : ""} ${disabled ? styles.disabled : ""}`}
         />
       </button>
 

@@ -13,6 +13,7 @@ type UserSnippetSectionProps = {
   setSelectedSnippet(snippetId: string): void;
   selectedSnippetSidebarButton: string;
   setSelectedFile(fileId: string): void;
+  selectedFile: string;
 };
 
 export default function UserSnippetsSection({
@@ -22,6 +23,7 @@ export default function UserSnippetsSection({
   setSelectedSnippet,
   selectedSnippetSidebarButton,
   setSelectedFile,
+  selectedFile,
 }: UserSnippetSectionProps) {
   async function handleNewButtonClick() {
     if (selectedSnippetSidebarButton !== "trash") {
@@ -110,9 +112,21 @@ export default function UserSnippetsSection({
               isFavorite={snippet.favorite}
               selected={snippet.id === selectedSnippet}
               onClick={() => {
+                if (selectedSnippet === snippet.id) {
+                  return;
+                }
+
                 setSelectedSnippet(snippet.id);
                 setSelectedFile(snippet.files[0].id);
               }}
+              textToCopy={
+                selectedSnippet === null
+                  ? snippet.files[0].code
+                  : (userSnippets
+                      .find((item) => item.id === selectedSnippet)
+                      ?.files.find((item) => item.id === selectedFile)?.code ??
+                    "")
+              }
             />
           ))
         )}

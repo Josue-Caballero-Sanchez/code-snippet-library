@@ -27,11 +27,23 @@
   background-color: var(--elevated-surface-color);
 }
 
+.disabled__trigger {
+  cursor: not-allowed;
+}
+
+.disabled__trigger:hover {
+  background-color: transparent;
+}
+
 .trigger__text {
   max-width: 15rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.disabled {
+  color: var(--secondary-text-color);
 }
 
 .chevron {

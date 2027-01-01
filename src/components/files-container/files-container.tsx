@@ -11,6 +11,7 @@ type FilesContainerProps = {
   handleDelete(): void;
   onClick(fileId: string): void;
   selected: boolean;
+  disabled?: boolean;
 };
 
 export default function FilesContainer({
@@ -20,6 +21,7 @@ export default function FilesContainer({
   handleDelete,
   onClick,
   selected,
+  disabled,
 }: FilesContainerProps) {
   const [menuPosition, setMenuPosition] = useState<{
     top: number;
@@ -90,20 +92,22 @@ export default function FilesContainer({
       />
 
       <div ref={menuRef} onClick={(event) => event.stopPropagation()}>
-        <button
-          type="button"
-          className={styles.menu__button}
-          aria-label={`Options for ${name}`}
-          aria-expanded={menuPosition !== null}
-          onClick={(event) => {
-            const rect = event.currentTarget.getBoundingClientRect();
-            setMenuPosition((open) =>
-              open ? null : { top: rect.bottom + 4, left: rect.left },
-            );
-          }}
-        >
-          <EllipsisVertical size={16} />
-        </button>
+        {!disabled && (
+          <button
+            type="button"
+            className={styles.menu__button}
+            aria-label={`Options for ${name}`}
+            aria-expanded={menuPosition !== null}
+            onClick={(event) => {
+              const rect = event.currentTarget.getBoundingClientRect();
+              setMenuPosition((open) =>
+                open ? null : { top: rect.bottom + 4, left: rect.left },
+              );
+            }}
+          >
+            <EllipsisVertical size={16} />
+          </button>
+        )}
 
         {menuPosition && (
           <div className={styles.menu} style={menuPosition}>

@@ -9,6 +9,11 @@
   width: 100%;
 }
 
+.disabled {
+  color: var(--secondary-text-color);
+  cursor:not-allowed;
+}
+
 .input:focus {
   outline: 2px solid var(--primary-accent-color);
 }
@@ -19,6 +24,10 @@
 
 .input:hover {
   border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.disabled:hover {
+  border: 1px solid rgba(255, 255, 255, 0);
 }
 
 .title__container {

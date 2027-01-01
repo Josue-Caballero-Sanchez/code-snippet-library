@@ -167,6 +167,7 @@ export default function ClientDashboardComponents({
           setSelectedSnippet={setSelectedSnippet}
           selectedSnippetSidebarButton={selectedSnippetLeftSidebarButton}
           setSelectedFile={setSelectedFile}
+          selectedFile={selectedFile}
         />
       </div>
       <div className={styles.snippet__info__container}>
@@ -176,11 +177,12 @@ export default function ClientDashboardComponents({
           updateSelectedSnippet={updateSelectedSnippet}
           selectedSnippet={selectedSnippet}
           folders={folders}
-          setUserSnippets={setUserSnippets}
           tags={tags}
           statusText={statusText}
           selectedFile={selectedFile}
           setSelectedFile={setSelectedFile}
+          selectedSnippetLeftSidebarButton={selectedSnippetLeftSidebarButton}
+          setUserSnippets={setUserSnippets}
         />
       </div>
     </>

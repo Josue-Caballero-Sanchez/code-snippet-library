@@ -4,7 +4,7 @@ import styles from "./snippet-inputs-section.module.css";
 import TextInput from "../text-input/text-input";
 import CopyButton from "../copy-button/copy-button";
 import Button from "../button/button";
-import { Star, Trash, Plus, Type, Folder, Files } from "lucide-react";
+import { Star, Trash, Plus, Type, RotateCcw } from "lucide-react";
 import FilesContainer from "../files-container/files-container";
 import CodeEditor from "../code-editor/code-editor";
 import SearchableDropdown from "../searchable-dropdown/searchable-dropdown";
@@ -14,6 +14,7 @@ import {
   FolderType,
   SnippetType,
 } from "../client-dashboard-components/client-dashboard-components";
+import { dexieDb } from "@/lib/db";
 
 type SnippetInputsSectionProps = {
   selectedSnippet: string | null;
@@ -21,11 +22,12 @@ type SnippetInputsSectionProps = {
   selectedSnippetInfo: SnippetType | null;
   updateSelectedSnippet(updates: Partial<SnippetType>): void;
   folders: FolderType[];
-  setUserSnippets: React.Dispatch<React.SetStateAction<SnippetType[] | null>>;
   tags: FolderType[];
   statusText: string;
   selectedFile: string;
   setSelectedFile(fileId: string): void;
+  selectedSnippetLeftSidebarButton: string;
+  setUserSnippets: React.Dispatch<React.SetStateAction<SnippetType[] | null>>;
 };
 
 export type FileItem = {
@@ -43,11 +45,12 @@ export default function SnippetInputsSection({
   selectedSnippetInfo,
   updateSelectedSnippet,
   folders,
-  setUserSnippets,
   tags,
   statusText,
   selectedFile,
   setSelectedFile,
+  selectedSnippetLeftSidebarButton,
+  setUserSnippets,
 }: SnippetInputsSectionProps) {
   const [supportedLanguages, setSupportedLanguages] = useState<string[]>([]);
   const [codeEditor, setCodeEditor] = useState<Parameters<OnMount>[0] | null>(
@@ -121,9 +124,31 @@ export default function SnippetInputsSection({
   return (
     <div className={styles.main__container}>
       {!selectedSnippet ? (
-        <p className={styles.no__snippets__text}>
-          Select a snippet, or press New to save one.
-        </p>
+        selectedSnippetLeftSidebarButton === "trash" ? (
+          <p className={styles.no__snippets__text}>
+            Select a snippet, or press Empty Trash to delete all snippets in
+            Trash.
+          </p>
+        ) : (
+          <p className={styles.no__snippets__text}>
+            Select a snippet, or press New to save one
+            {selectedSnippetLeftSidebarButton !== "allSnippets" && " in "}
+            {selectedSnippetLeftSidebarButton !== "allSnippets" &&
+            selectedSnippetLeftSidebarButton === "favorites"
+              ? selectedSnippetLeftSidebarButton.charAt(0).toUpperCase() +
+                selectedSnippetLeftSidebarButton.slice(1)
+              : folders.find(
+                    (item) => item.id === selectedSnippetLeftSidebarButton,
+                  )
+                ? folders.find(
+                    (item) => item.id === selectedSnippetLeftSidebarButton,
+                  )?.name
+                : tags.find(
+                    (item) => item.id === selectedSnippetLeftSidebarButton,
+                  )?.name}
+            .
+          </p>
+        )
       ) : (
         <>
           <div className={styles.top__container}>
@@ -134,34 +159,74 @@ export default function SnippetInputsSection({
                 setControlledValue={(text) =>
                   updateSelectedSnippet({ title: text })
                 }
+                disabled={selectedSnippetLeftSidebarButton === "trash"}
               />
               <div className={styles.title__buttons__container}>
                 <Button
-                  onClick={() =>
-                    updateSelectedSnippet({
-                      favorite: !selectedSnippetInfo?.favorite,
-                    })
-                  }
+                  onClick={() => {
+                    if (selectedSnippetLeftSidebarButton !== "trash") {
+                      updateSelectedSnippet({
+                        favorite: !selectedSnippetInfo?.favorite,
+                      });
+                    } else {
+                      updateSelectedSnippet({ isTrash: false });
+                      setSelectedSnippet(null);
+                    }
+                  }}
                   text={
-                    selectedSnippetInfo?.favorite ? "Favorited" : "Favorite"
+                    selectedSnippetLeftSidebarButton !== "trash"
+                      ? selectedSnippetInfo?.favorite
+                        ? "Favorited"
+                        : "Favorite"
+                      : "Restore"
                   }
                   icon={
-                    <Star
-                      size={16}
-                      color="#FBBF24"
-                      fill={selectedSnippetInfo?.favorite ? "#FBBF24" : "none"}
-                    />
+                    selectedSnippetLeftSidebarButton !== "trash" ? (
+                      <Star
+                        size={16}
+                        color="#FBBF24"
+                        fill={
+                          selectedSnippetInfo?.favorite ? "#FBBF24" : "none"
+                        }
+                      />
+                    ) : (
+                      <RotateCcw size={16} color="#FBBF24" />
+                    )
                   }
                 />
                 <Button
-                  text="Move to Trash"
+                  text={
+                    selectedSnippetLeftSidebarButton !== "trash"
+                      ? "Move to Trash"
+                      : "Delete Forever"
+                  }
                   icon={<Trash size={16} color="#F87171" />}
                   onClick={async () => {
-                    updateSelectedSnippet({ isTrash: true });
-                    setSelectedSnippet(null);
+                    if (selectedSnippetLeftSidebarButton !== "trash") {
+                      updateSelectedSnippet({ isTrash: true });
+                      setSelectedSnippet(null);
+                    } else {
+                      try {
+                        await dexieDb.snippets.delete(selectedSnippet);
+                      } catch (error) {
+                        console.error(error);
+                      }
+                      setUserSnippets((prev) =>
+                        prev !== null
+                          ? prev.filter((item) => item.id !== selectedSnippet)
+                          : null,
+                      );
+                      setSelectedSnippet(null);
+                    }
                   }}
                 />
-                <CopyButton />
+                <CopyButton
+                  text={
+                    selectedSnippetInfo?.files.find(
+                      (item) => item.id === selectedFile,
+                    )?.code ?? ""
+                  }
+                />
               </div>
             </div>
 
@@ -176,6 +241,7 @@ export default function SnippetInputsSection({
                   setControlledValue={(text) =>
                     updateSelectedSnippet({ description: text })
                   }
+                  disabled={selectedSnippetLeftSidebarButton === "trash"}
                 />
               </div>
               <div className={styles.folder__and__tags__container}>
@@ -193,6 +259,7 @@ export default function SnippetInputsSection({
                       updateSelectedSnippet({ folder: option });
                     }}
                     padding="0.75rem"
+                    disabled={selectedSnippetLeftSidebarButton === "trash"}
                   />
                 </div>
                 <div
@@ -224,6 +291,7 @@ export default function SnippetInputsSection({
                     }}
                     padding="0.75rem"
                     placeholder="Select tags"
+                    disabled={selectedSnippetLeftSidebarButton === "trash"}
                   />
                 </div>
               </div>
@@ -248,28 +316,31 @@ export default function SnippetInputsSection({
                     handleDelete={() => handleDeleteFileClick(file.id)}
                     onClick={(fileId) => setSelectedFile(fileId)}
                     selected={selectedFile === file.id}
+                    disabled={selectedSnippetLeftSidebarButton === "trash"}
                   />
                 ))}
-                <Button
-                  icon={<Plus size={16} />}
-                  onClick={() =>
-                    updateSelectedSnippet({
-                      files: [
-                        ...(selectedSnippetInfo?.files ?? []),
-                        {
-                          id: crypto.randomUUID(),
-                          name: `File ${selectedSnippetInfo?.files.length !== undefined ? selectedSnippetInfo.files.length + 1 : 1}`,
-                          codingLanguage: DEFAULT_CODE_EDITOR_LANGUAGE,
-                          code: "",
-                        },
-                      ],
-                    })
-                  }
-                  text="Add File"
-                  noOutline={true}
-                  lightText={true}
-                  minWidth="10rem"
-                />
+                {selectedSnippetLeftSidebarButton !== "trash" && (
+                  <Button
+                    icon={<Plus size={16} />}
+                    onClick={() =>
+                      updateSelectedSnippet({
+                        files: [
+                          ...(selectedSnippetInfo?.files ?? []),
+                          {
+                            id: crypto.randomUUID(),
+                            name: `File ${selectedSnippetInfo?.files.length !== undefined ? selectedSnippetInfo.files.length + 1 : 1}`,
+                            codingLanguage: DEFAULT_CODE_EDITOR_LANGUAGE,
+                            code: "",
+                          },
+                        ],
+                      })
+                    }
+                    text="Add File"
+                    noOutline={true}
+                    lightText={true}
+                    minWidth="10rem"
+                  />
+                )}
               </div>
               <div className={styles.code__editor__buttons__container}>
                 <Button
@@ -277,6 +348,7 @@ export default function SnippetInputsSection({
                   text="Format"
                   lightText={true}
                   onClick={handleFormatButtonClick}
+                  disabled={selectedSnippetLeftSidebarButton === "trash"}
                 ></Button>
                 <SearchableDropdown
                   options={supportedLanguages}
@@ -296,6 +368,7 @@ export default function SnippetInputsSection({
                   }
                   placeholder="Select an option"
                   searchPlaceholder="Search"
+                  disabled={selectedSnippetLeftSidebarButton === "trash"}
                 />
               </div>
             </div>
@@ -310,14 +383,19 @@ export default function SnippetInputsSection({
                   (item) => item.id === selectedFile,
                 )?.code ?? ""
               }
-              setCode={(text) =>
+              setCode={(text) => {
+                if (selectedSnippetLeftSidebarButton === "trash") {
+                  return;
+                }
+
                 updateSelectedSnippet({
                   files: selectedSnippetInfo?.files.map((item) =>
                     item.id === selectedFile ? { ...item, code: text } : item,
                   ),
-                })
-              }
+                });
+              }}
               onMount={handleCodeEditorMount}
+              disabled={selectedSnippetLeftSidebarButton === "trash"}
             />
           </div>
           <p className={styles.status__text}>{statusText}</p>

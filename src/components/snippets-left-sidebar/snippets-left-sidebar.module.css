@@ -119,6 +119,7 @@
   width: 100%;
   justify-content: flex-start;
   padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
 }
 
 .section__container .menu .delete__option {
@@ -135,6 +136,14 @@
   border-radius: 0.75rem;
   outline: none;
 }
+
+.menu button:hover {
+  background-color: var(--border-color);
+}
+
+.section__container .has__menu__open {
+  background-color: var(--secondary-elevated-surface-color);
+} 
 
 .section__container .row__main.selected + div .menu__button:hover {
   color: white;

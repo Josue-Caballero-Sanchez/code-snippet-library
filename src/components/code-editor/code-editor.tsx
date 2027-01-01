@@ -11,6 +11,7 @@ type CodeEditorProps = {
     editor: Parameters<OnMount>[0] | null,
     monaco: Parameters<OnMount>[1],
   ) => void;
+  disabled?: boolean;
 };
 
 export default function CodeEditor({
@@ -18,6 +19,7 @@ export default function CodeEditor({
   code,
   setCode,
   onMount,
+  disabled,
 }: CodeEditorProps) {
   return (
     <div className={styles.code__editor__container}>
@@ -37,6 +39,8 @@ export default function CodeEditor({
           placeholder: "Paste or type your code",
           scrollBeyondLastLine: false,
           overviewRulerLanes: 0,
+          readOnly: disabled,
+          domReadOnly: disabled,
         }}
       />
     </div>

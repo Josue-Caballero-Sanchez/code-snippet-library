@@ -6,18 +6,21 @@ import { useState } from "react";
 
 type CopyButtonProps = {
   padding?: string;
+  text: string;
 };
 
-export default function CopyButton({ padding }: CopyButtonProps) {
+export default function CopyButton({ padding, text }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
 
-  function handleCopyButtonClick(
+  async function handleCopyButtonClick(
     event: React.MouseEvent<HTMLButtonElement, MouseEvent>,
   ) {
     event.stopPropagation();
 
-    if (copied) {
-      return;
+    try {
+      await window.navigator.clipboard.writeText(text);
+    } catch (error) {
+      console.error(error);
     }
 
     setCopied(true);
