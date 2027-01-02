@@ -2,7 +2,10 @@ import styles from "./user-snippets-section.module.css";
 import SearchBox from "./search-box";
 import NewButton from "./new-button";
 import SnippetContainer from "./snippet-container";
-import { SnippetType } from "../client-dashboard-components/client-dashboard-components";
+import {
+  FolderType,
+  SnippetType,
+} from "../client-dashboard-components/client-dashboard-components";
 import { dexieDb } from "@/lib/db";
 import { PanelLeft } from "lucide-react";
 
@@ -10,10 +13,12 @@ type UserSnippetSectionProps = {
   userSnippets: SnippetType[] | null;
   setUserSnippets: React.Dispatch<React.SetStateAction<SnippetType[] | null>>;
   selectedSnippet: string | null;
-  setSelectedSnippet(snippetId: string): void;
+  setSelectedSnippet(snippetId: string | null): void;
   selectedSnippetSidebarButton: string;
   setSelectedFile(fileId: string): void;
   selectedFile: string;
+  folders: FolderType[];
+  tags: FolderType[];
 };
 
 export default function UserSnippetsSection({
@@ -24,6 +29,8 @@ export default function UserSnippetsSection({
   selectedSnippetSidebarButton,
   setSelectedFile,
   selectedFile,
+  folders,
+  tags,
 }: UserSnippetSectionProps) {
   async function handleNewButtonClick() {
     if (selectedSnippetSidebarButton !== "trash") {
@@ -34,8 +41,16 @@ export default function UserSnippetsSection({
         description: "",
         date: new Date(),
         favorite: selectedSnippetSidebarButton === "favorites" ? true : false,
-        folder: "No folder",
-        tags: ["No tags"],
+        folder: folders.find((item) => item.id === selectedSnippetSidebarButton)
+          ? (folders.find((item) => item.id === selectedSnippetSidebarButton)
+              ?.id ?? "No folder")
+          : "No folder",
+        tags: tags.find((item) => item.id === selectedSnippetSidebarButton)
+          ? [
+              tags.find((item) => item.id === selectedSnippetSidebarButton)
+                ?.id ?? "No tags",
+            ]
+          : ["No tags"],
         files: [
           {
             id: crypto.randomUUID(),
@@ -64,6 +79,7 @@ export default function UserSnippetsSection({
         setUserSnippets((prev) =>
           prev ? prev?.filter((item) => item.isTrash !== true) : null,
         );
+        setSelectedSnippet(null);
         console.log("Success!");
       } catch (error) {
         console.log("error!");

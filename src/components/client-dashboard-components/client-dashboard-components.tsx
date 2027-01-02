@@ -157,6 +157,8 @@ export default function ClientDashboardComponents({
           setFolders={setFolders}
           tags={tags}
           setTags={setTags}
+          userSnippets={userSnippets}
+          setUserSnippets={setUserSnippets}
         />
       </div>
       <div className={styles.snippets__container}>
@@ -168,6 +170,8 @@ export default function ClientDashboardComponents({
           selectedSnippetSidebarButton={selectedSnippetLeftSidebarButton}
           setSelectedFile={setSelectedFile}
           selectedFile={selectedFile}
+          folders={folders}
+          tags={tags}
         />
       </div>
       <div className={styles.snippet__info__container}>

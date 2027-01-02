@@ -257,6 +257,15 @@ export default function SnippetInputsSection({
                     secondaryTextOn={NO_FOLDER_TEXT}
                     onChange={(option) => {
                       updateSelectedSnippet({ folder: option });
+                      if (
+                        folders.find(
+                          (item) =>
+                            item.id === selectedSnippetLeftSidebarButton,
+                        ) &&
+                        option !== selectedSnippetLeftSidebarButton
+                      ) {
+                        setSelectedSnippet(null);
+                      }
                     }}
                     padding="0.75rem"
                     disabled={selectedSnippetLeftSidebarButton === "trash"}
@@ -280,14 +289,31 @@ export default function SnippetInputsSection({
                         options.length <= 0
                       ) {
                         updateSelectedSnippet({ tags: [NO_TAGS_TEXT] });
+                        if (
+                          tags.find(
+                            (item) =>
+                              item.id === selectedSnippetLeftSidebarButton,
+                          )
+                        ) {
+                          setSelectedSnippet(null);
+                        }
                         return;
                       }
-
                       updateSelectedSnippet({
                         tags: options.filter(
                           (option) => option !== NO_TAGS_TEXT,
                         ),
                       });
+
+                      if (
+                        tags.find(
+                          (item) =>
+                            item.id === selectedSnippetLeftSidebarButton,
+                        ) &&
+                        !options.includes(selectedSnippetLeftSidebarButton)
+                      ) {
+                        setSelectedSnippet(null);
+                      }
                     }}
                     padding="0.75rem"
                     placeholder="Select tags"

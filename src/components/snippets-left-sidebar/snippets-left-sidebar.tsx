@@ -3,7 +3,10 @@ import styles from "./snippets-left-sidebar.module.css";
 import { CodeXml, Star, Trash, Plus, Folder, Tag } from "lucide-react";
 import SnippetsSidebarButton from "./snippets-sidebar-button";
 import TextInput from "../text-input/text-input";
-import type { FolderType } from "../client-dashboard-components/client-dashboard-components";
+import type {
+  FolderType,
+  SnippetType,
+} from "../client-dashboard-components/client-dashboard-components";
 import { dexieDb } from "@/lib/db";
 
 type SnippetsLeftSidebarProps = {
@@ -14,6 +17,8 @@ type SnippetsLeftSidebarProps = {
   setFolders: React.Dispatch<React.SetStateAction<FolderType[]>>;
   tags: FolderType[];
   setTags: React.Dispatch<React.SetStateAction<FolderType[]>>;
+  userSnippets: SnippetType[] | null;
+  setUserSnippets: React.Dispatch<React.SetStateAction<SnippetType[] | null>>;
 };
 
 export default function SnippetsLeftSidebar({
@@ -24,6 +29,8 @@ export default function SnippetsLeftSidebar({
   setFolders,
   tags,
   setTags,
+  userSnippets,
+  setUserSnippets,
 }: SnippetsLeftSidebarProps) {
   const [newFolderClicked, setNewFolderClicked] = useState(false);
   const [newTagClicked, setNewTagClicked] = useState(false);
@@ -83,6 +90,25 @@ export default function SnippetsLeftSidebar({
                 );
                 if (selectedMainButton === folder.id) {
                   setSelectedMainButton("allSnippets");
+                }
+                try {
+                  userSnippets?.forEach((item) => {
+                    if (item.folder === folder.id) {
+                      dexieDb.snippets.update(item.id, { folder: "No folder" });
+
+                      setUserSnippets((prev) =>
+                        prev !== null
+                          ? prev?.map((snippet) =>
+                              snippet.id === item.id
+                                ? { ...snippet, folder: "No folder" }
+                                : snippet,
+                            )
+                          : null,
+                      );
+                    }
+                  });
+                } catch (error) {
+                  console.error(error);
                 }
               } catch (error) {
                 console.error(error);
@@ -152,6 +178,25 @@ export default function SnippetsLeftSidebar({
                 setTags((prev) => prev.filter((item) => item.id !== tag.id));
                 if (selectedMainButton === tag.id) {
                   setSelectedMainButton("allSnippets");
+                }
+                try {
+                  userSnippets?.forEach((item) => {
+                    if (item.tags.length <= 1 && item.tags.includes(tag.id)) {
+                      dexieDb.snippets.update(item.id, { tags: ["No tags"] });
+
+                      setUserSnippets((prev) =>
+                        prev !== null
+                          ? prev?.map((snippet) =>
+                              snippet.id === item.id
+                                ? { ...snippet, tags: ["No tags"] }
+                                : snippet,
+                            )
+                          : null,
+                      );
+                    }
+                  });
+                } catch (error) {
+                  console.error(error);
                 }
               } catch (error) {
                 console.error(error);
