@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { Toaster } from "sonner";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -15,7 +16,24 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={inter.variable}>
-      <body>{children}</body>
+      <body>
+        <Toaster
+          duration={2000}
+          position="bottom-center"
+          theme="dark"
+          toastOptions={{
+            style: {
+              fontFamily:
+                'var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif',
+              backgroundColor: "var(--main-background-color)",
+              border: "solid 1px var(--border-color)",
+              width: "fit-content",
+              borderRadius: "1rem",
+            },
+          }}
+        />
+        {children}
+      </body>
     </html>
   );
 }

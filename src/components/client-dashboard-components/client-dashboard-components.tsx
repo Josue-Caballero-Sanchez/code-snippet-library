@@ -77,6 +77,10 @@ export default function ClientDashboardComponents({
   const selectedSnippetInfo = userSnippets?.find(
     (item) => item.id === selectedSnippet,
   );
+  const selectedFileName = selectedFile
+    ? (selectedSnippetInfo?.files.find((file) => file.id === selectedFile)
+        ?.name ?? "")
+    : "";
 
   useEffect(() => {
     fetchSnippetsFromDexie();
@@ -172,6 +176,7 @@ export default function ClientDashboardComponents({
           selectedFile={selectedFile}
           folders={folders}
           tags={tags}
+          selectedFileName={selectedFileName}
         />
       </div>
       <div className={styles.snippet__info__container}>
@@ -187,6 +192,7 @@ export default function ClientDashboardComponents({
           setSelectedFile={setSelectedFile}
           selectedSnippetLeftSidebarButton={selectedSnippetLeftSidebarButton}
           setUserSnippets={setUserSnippets}
+          selectedFileName={selectedFileName}
         />
       </div>
     </>

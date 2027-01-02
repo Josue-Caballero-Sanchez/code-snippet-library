@@ -3,13 +3,19 @@
 import styles from "./copy-button.module.css";
 import { Copy, CheckCheck } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 type CopyButtonProps = {
   padding?: string;
   text: string;
+  fileName: string;
 };
 
-export default function CopyButton({ padding, text }: CopyButtonProps) {
+export default function CopyButton({
+  padding,
+  text,
+  fileName,
+}: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopyButtonClick(
@@ -23,13 +29,20 @@ export default function CopyButton({ padding, text }: CopyButtonProps) {
       console.error(error);
     }
 
+    if (copied) {
+      return;
+    }
+
     setCopied(true);
     setTimeout(() => setCopied(false), 1000);
   }
 
   return (
     <button
-      onClick={(event) => handleCopyButtonClick(event)}
+      onClick={(event) => {
+        handleCopyButtonClick(event);
+        toast.success(`Copied ${fileName} file to clipboard`);
+      }}
       className={`${styles.snippet__copy__button} ${copied ? styles.copied : ""}`}
       style={{ padding: padding }}
     >

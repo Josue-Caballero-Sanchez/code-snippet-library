@@ -8,6 +8,7 @@ import {
 } from "../client-dashboard-components/client-dashboard-components";
 import { dexieDb } from "@/lib/db";
 import { PanelLeft } from "lucide-react";
+import { toast } from "sonner";
 
 type UserSnippetSectionProps = {
   userSnippets: SnippetType[] | null;
@@ -19,6 +20,7 @@ type UserSnippetSectionProps = {
   selectedFile: string;
   folders: FolderType[];
   tags: FolderType[];
+  selectedFileName: string;
 };
 
 export default function UserSnippetsSection({
@@ -31,6 +33,7 @@ export default function UserSnippetsSection({
   selectedFile,
   folders,
   tags,
+  selectedFileName,
 }: UserSnippetSectionProps) {
   async function handleNewButtonClick() {
     if (selectedSnippetSidebarButton !== "trash") {
@@ -74,8 +77,15 @@ export default function UserSnippetsSection({
       setSelectedSnippet(snippetID);
       setSelectedFile(newSnippet.files[0].id);
     } else {
+      if ((userSnippets?.length ?? 0) <= 0) {
+        toast("No snippets to delete");
+        return;
+      }
       try {
         await dexieDb.snippets.filter((item) => item.isTrash === true).delete();
+        toast(
+          `Permanently deleted ${userSnippets?.length ?? 0} snippet${(userSnippets?.length ?? 0) > 1 ? "s" : ""}`,
+        );
         setUserSnippets((prev) =>
           prev ? prev?.filter((item) => item.isTrash !== true) : null,
         );
@@ -142,6 +152,11 @@ export default function UserSnippetsSection({
                       .find((item) => item.id === selectedSnippet)
                       ?.files.find((item) => item.id === selectedFile)?.code ??
                     "")
+              }
+              selectedFileName={
+                selectedFileName === ""
+                  ? snippet.files[0].name
+                  : selectedFileName
               }
             />
           ))

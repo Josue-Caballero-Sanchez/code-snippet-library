@@ -15,6 +15,7 @@ import {
   SnippetType,
 } from "../client-dashboard-components/client-dashboard-components";
 import { dexieDb } from "@/lib/db";
+import { toast } from "sonner";
 
 type SnippetInputsSectionProps = {
   selectedSnippet: string | null;
@@ -28,6 +29,7 @@ type SnippetInputsSectionProps = {
   setSelectedFile(fileId: string): void;
   selectedSnippetLeftSidebarButton: string;
   setUserSnippets: React.Dispatch<React.SetStateAction<SnippetType[] | null>>;
+  selectedFileName: string;
 };
 
 export type FileItem = {
@@ -51,6 +53,7 @@ export default function SnippetInputsSection({
   setSelectedFile,
   selectedSnippetLeftSidebarButton,
   setUserSnippets,
+  selectedFileName,
 }: SnippetInputsSectionProps) {
   const [supportedLanguages, setSupportedLanguages] = useState<string[]>([]);
   const [codeEditor, setCodeEditor] = useState<Parameters<OnMount>[0] | null>(
@@ -204,19 +207,25 @@ export default function SnippetInputsSection({
                   onClick={async () => {
                     if (selectedSnippetLeftSidebarButton !== "trash") {
                       updateSelectedSnippet({ isTrash: true });
+                      toast(
+                        `Moved ${selectedSnippetInfo?.title === "" ? "Untitled Snippet" : selectedSnippetInfo?.title} to trash`,
+                      );
                       setSelectedSnippet(null);
                     } else {
                       try {
                         await dexieDb.snippets.delete(selectedSnippet);
+                        setUserSnippets((prev) =>
+                          prev !== null
+                            ? prev.filter((item) => item.id !== selectedSnippet)
+                            : null,
+                        );
+                        toast(
+                          `Permanently deleted ${selectedSnippetInfo?.title === "" ? "Untitled Snippet" : selectedSnippetInfo?.title}`,
+                        );
+                        setSelectedSnippet(null);
                       } catch (error) {
                         console.error(error);
                       }
-                      setUserSnippets((prev) =>
-                        prev !== null
-                          ? prev.filter((item) => item.id !== selectedSnippet)
-                          : null,
-                      );
-                      setSelectedSnippet(null);
                     }
                   }}
                 />
@@ -226,6 +235,7 @@ export default function SnippetInputsSection({
                       (item) => item.id === selectedFile,
                     )?.code ?? ""
                   }
+                  fileName={selectedFileName}
                 />
               </div>
             </div>

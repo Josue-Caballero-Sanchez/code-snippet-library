@@ -12,6 +12,7 @@ type SnippetContainerProps = {
   selected?: boolean;
   isFavorite: boolean;
   textToCopy: string;
+  selectedFileName: string;
 };
 
 export default function SnippetContainer({
@@ -22,6 +23,7 @@ export default function SnippetContainer({
   date,
   isFavorite,
   textToCopy,
+  selectedFileName,
 }: SnippetContainerProps) {
   return (
     <div
@@ -36,7 +38,7 @@ export default function SnippetContainer({
         <p className={styles.snippet__description}>{description}</p>
       </div>
       <div>
-        <CopyButton text={textToCopy} />
+        <CopyButton fileName={selectedFileName} text={textToCopy} />
         <p className={styles.snippet__date}>{date}</p>
       </div>
     </div>
